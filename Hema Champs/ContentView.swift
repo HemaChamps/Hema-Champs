@@ -8,17 +8,35 @@
 import SwiftUI
 
 struct ContentView: View {
+    @EnvironmentObject var store: TournamentStore
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        Group {
+            if store.dbPath == nil {
+                StartupView()
+            } else if !store.registrationClosed {
+                RegistrationView()
+            } else {
+                TabView {
+                    MainTournamentView()
+                        .tabItem { Text("Board") }
+
+                    MatchHistoryView()
+                        .tabItem { Text("History") }
+
+                    FencerStatsView()
+                        .tabItem { Text("Stats") }
+                }
+            }
         }
-        .padding()
+        .frame(minWidth: 900, minHeight: 600)
+        .task {
+            await store.refresh()
+        }
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(TournamentStore())
 }
