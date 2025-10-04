@@ -3,19 +3,19 @@ import Foundation
 enum CSVExporter {
     static func leaderboardCSV(_ rows: [LeaderboardRow]) -> Data {
         var lines: [String] = []
-        lines.append("Rank,Name,Elo,Points,Touch Differential,Penalties,Matches Played")
+        lines.append("Rank,Name,Elo,Points,Score Differential,Penalties,Matches Played")
         var rank = 0
         var lastKey: (Double, Int, Int, Int)? = nil
 
         for (index, r) in rows.enumerated() {
-            let key = (r.elo, r.points, r.touchDifferential, r.penalties)
+            let key = (r.elo, r.points, r.scoreDifferential, r.penalties)
             if let lk = lastKey, lk == key {
                 // same rank as previous
             } else {
                 rank = index + 1
                 lastKey = key
             }
-            lines.append("\(rank),\(escape(r.name)),\(formatElo(r.elo)),\(r.points),\(r.touchDifferential),\(r.penalties),\(r.matchesPlayed)")
+            lines.append("\(rank),\(escape(r.name)),\(formatElo(r.elo)),\(r.points),\(r.scoreDifferential),\(r.penalties),\(r.matchesPlayed)")
         }
         let csv = lines.joined(separator: "\n")
         return Data(csv.utf8)

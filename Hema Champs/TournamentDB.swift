@@ -14,8 +14,8 @@ final class TournamentDB {
     private let f_elo = Expression<Double>("elo")
     private let f_matchesPlayed = Expression<Int>("matches_played")
     private let f_penalties = Expression<Int>("penalties")
-    private let f_touchesFor = Expression<Int>("touches_for")
-    private let f_touchesAgainst = Expression<Int>("touches_against")
+    private let f_scoreFor = Expression<Int>("score_for")
+    private let f_scoreAgainst = Expression<Int>("score_against")
 
     // Match columns
     private let m_fencerA = Expression<String>("fencer_a")
@@ -37,8 +37,8 @@ final class TournamentDB {
             t.column(f_elo)
             t.column(f_matchesPlayed, defaultValue: 0)
             t.column(f_penalties, defaultValue: 0)
-            t.column(f_touchesFor, defaultValue: 0)
-            t.column(f_touchesAgainst, defaultValue: 0)
+            t.column(f_scoreFor, defaultValue: 0)
+            t.column(f_scoreAgainst, defaultValue: 0)
         })
 
         // Matches
@@ -78,8 +78,8 @@ final class TournamentDB {
                 name: row[f_name],
                 elo: row[f_elo],
                 matchesPlayed: row[f_matchesPlayed],
-                touchesFor: row[f_touchesFor],
-                touchesAgainst: row[f_touchesAgainst],
+                scoreFor: row[f_scoreFor],
+                scoreAgainst: row[f_scoreAgainst],
                 penalties: row[f_penalties]
             )
         }
@@ -134,8 +134,8 @@ final class TournamentDB {
         let row = fencers.filter(f_name == name)
         try db.run(row.update(
             f_matchesPlayed += 1,
-            f_touchesFor += scored,
-            f_touchesAgainst += received,
+            f_scoreFor += scored,
+            f_scoreAgainst += received,
             f_penalties += penalties
         ))
     }
@@ -145,8 +145,8 @@ final class TournamentDB {
         // Reset all aggregates
         try db.run(fencers.update(
             f_matchesPlayed <- 0,
-            f_touchesFor <- 0,
-            f_touchesAgainst <- 0,
+            f_scoreFor <- 0,
+            f_scoreAgainst <- 0,
             f_penalties <- 0
         ))
         // Replay every match
@@ -235,7 +235,7 @@ final class TournamentDB {
                 name: ff.name,
                 elo: ff.elo,
                 points: pts[ff.name, default: 0],
-                touchDifferential: ff.touchDifferential,
+                scoreDifferential: ff.scoreDifferential,
                 penalties: ff.penalties,
                 matchesPlayed: ff.matchesPlayed
             )
@@ -245,7 +245,7 @@ final class TournamentDB {
         rows.sort { a, b in
             if a.elo != b.elo { return a.elo > b.elo }
             if a.points != b.points { return a.points > b.points }
-            if a.touchDifferential != b.touchDifferential { return a.touchDifferential > b.touchDifferential }
+            if a.scoreDifferential != b.scoreDifferential { return a.scoreDifferential > b.scoreDifferential }
             if a.penalties != b.penalties { return a.penalties < b.penalties }
             // Head-to-head
             if let winner = try? self.headToHeadWinner(a: a.name, b: b.name) {

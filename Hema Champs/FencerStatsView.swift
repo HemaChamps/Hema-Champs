@@ -60,7 +60,7 @@ struct FencerStatsView: View {
                     stat("Elo", "\(Int(f.elo.rounded()))")
                     stat("Matches", "\(f.matchesPlayed)")
                     stat("Points", "\(pointsForSelected)")
-                    stat("Score ±", "\(f.touchDifferential)")
+                    stat("Score ±", "\(f.scoreDifferential)")
                     stat("Penalties", "\(f.penalties)")
                 }
             }

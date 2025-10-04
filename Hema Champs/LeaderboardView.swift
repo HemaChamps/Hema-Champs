@@ -27,7 +27,7 @@ struct LeaderboardView: View {
                     Text("\(row.points)").monospacedDigit()
                 }.width(60)
                 TableColumn("Score ±") { row in
-                    Text("\(row.touchDifferential)").monospacedDigit()
+                    Text("\(row.scoreDifferential)").monospacedDigit()
                 }.width(60)
                 TableColumn("Pen") { row in
                     Text("\(row.penalties)").monospacedDigit()
@@ -49,7 +49,7 @@ struct LeaderboardView: View {
         var rank = 0
         var lastKey: (Double, Int, Int, Int)? = nil
         for (idx, r) in rows.enumerated() {
-            let k = (r.elo, r.points, r.touchDifferential, r.penalties)
+            let k = (r.elo, r.points, r.scoreDifferential, r.penalties)
             if lastKey == nil || k != lastKey! {
                 rank = idx + 1
                 lastKey = k

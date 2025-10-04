@@ -5,11 +5,11 @@ struct Fencer: Identifiable, Hashable {
     let name: String
     var elo: Double
     var matchesPlayed: Int
-    var touchesFor: Int
-    var touchesAgainst: Int
+    var scoreFor: Int
+    var scoreAgainst: Int
     var penalties: Int
 
-    var touchDifferential: Int { touchesFor - touchesAgainst }
+    var scoreDifferential: Int { scoreFor - scoreAgainst }
 }
 
 struct MatchRecord: Identifiable, Hashable {
@@ -27,7 +27,7 @@ struct LeaderboardRow: Identifiable, Hashable {
     let name: String
     let elo: Double
     let points: Int
-    let touchDifferential: Int
+    let scoreDifferential: Int
     let penalties: Int
     let matchesPlayed: Int
 }

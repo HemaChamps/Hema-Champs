@@ -4,8 +4,8 @@ import Testing
 @Suite("TournamentDB stats updates")
 struct TournamentDBStatsTests {
 
-    @Test("Touches and matchesPlayed accumulate correctly regardless of name ordering")
-    func touchesAccumulate() throws {
+    @Test("Scorees and matchesPlayed accumulate correctly regardless of name ordering")
+    func scoreesAccumulate() throws {
         let db = try TournamentDB(path: ":memory:")
         try db.addFencer(name: "zeta", elo: 1500)
         try db.addFencer(name: "alpha", elo: 1500)
@@ -18,13 +18,13 @@ struct TournamentDBStatsTests {
         let a = try #require(fencers.first(where: { $0.name == "alpha" }))
 
         #expect(z.matchesPlayed == 1)
-        #expect(z.touchesFor == 5)
-        #expect(z.touchesAgainst == 1)
+        #expect(z.scoreFor == 5)
+        #expect(z.scoreAgainst == 1)
         #expect(z.penalties == 2)
 
         #expect(a.matchesPlayed == 1)
-        #expect(a.touchesFor == 1)
-        #expect(a.touchesAgainst == 5)
+        #expect(a.scoreFor == 1)
+        #expect(a.scoreAgainst == 5)
         #expect(a.penalties == 0)
     }
 }

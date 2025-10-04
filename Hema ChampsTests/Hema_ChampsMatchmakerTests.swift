@@ -5,7 +5,7 @@ import Testing
 struct MatchmakerTests {
 
     private func makeFencer(_ name: String, elo: Double, mp: Int = 0) -> Fencer {
-        Fencer(name: name, elo: elo, matchesPlayed: mp, touchesFor: 0, touchesAgainst: 0, penalties: 0)
+        Fencer(name: name, elo: elo, matchesPlayed: mp, scoreFor: 0, scoreAgainst: 0, penalties: 0)
     }
 
     @Test("Single bucket when < 10 fencers")
