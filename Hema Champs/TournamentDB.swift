@@ -126,8 +126,8 @@ final class TournamentDB {
         try updateFencerAfterMatch(name: a, scored: scoreA, received: scoreB, penalties: penaltiesA)
         try updateFencerAfterMatch(name: b, scored: scoreB, received: scoreA, penalties: penaltiesB)
 
-        // Update Elo (draw = 1/3) using higher volatility (K=48)
-        try updateEloAfterMatch(a: a, b: b, scoreA: scoreA, scoreB: scoreB, kFactor: 48.0)
+        // Update Elo (draw = 1/3) using helper, with higher volatility (K=48)
+        try updateEloAfterMatch(a: a, b: b, scoreA: scoreA, scoreB: scoreB, kFactor: 48)
     }
 
     private func updateFencerAfterMatch(name: String, scored: Int, received: Int, penalties: Int) throws {
@@ -156,46 +156,19 @@ final class TournamentDB {
         }
     }
 
-    private func updateEloAfterMatch(a: String, b: String, scoreA: Int, scoreB: Int, kFactor: Double = 48.0) throws {
+    private func updateEloAfterMatch(a: String, b: String, scoreA: Int, scoreB: Int, kFactor: Int = 48) throws {
         guard
             let rowA = try db.pluck(fencers.filter(f_name == a)),
             let rowB = try db.pluck(fencers.filter(f_name == b))
         else { return }
 
-        // Read current ratings
-        let eloA = rowA[f_elo]
-        let eloB = rowB[f_elo]
+        let currentA = rowA[f_elo]
+        let currentB = rowB[f_elo]
 
-        // Compute in Double
-        var ratingA = Double(eloA)
-        var ratingB = Double(eloB)
+        let (newA, newB) = EloCalculator.update(ratingA: currentA, ratingB: currentB, scoreA: scoreA, scoreB: scoreB, k: kFactor)
 
-        // Expected scores
-        let expectedA = 1.0 / (1.0 + pow(10.0, (ratingB - ratingA) / 400.0))
-        let expectedB = 1.0 - expectedA
-
-        // Actual results (draw = 1/3)
-        let resultA: Double
-        let resultB: Double
-        if scoreA > scoreB {
-            resultA = 1.0;  resultB = 0.0
-        } else if scoreA < scoreB {
-            resultA = 0.0;  resultB = 1.0
-        } else {
-            resultA = 1.0 / 3.0
-            resultB = 1.0 / 3.0
-        }
-
-        // Update ratings
-        ratingA += kFactor * (resultA - expectedA)
-        ratingB += kFactor * (resultB - expectedB)
-
-        // Round to nearest integer and clamp to positive
-        let intA = max(1, Int(ratingA.rounded()))
-        let intB = max(1, Int(ratingB.rounded()))
-
-        try db.run(fencers.filter(f_name == a).update(f_elo <- intA))
-        try db.run(fencers.filter(f_name == b).update(f_elo <- intB))
+        try db.run(fencers.filter(f_name == a).update(f_elo <- newA))
+        try db.run(fencers.filter(f_name == b).update(f_elo <- newB))
     }
 
     // MARK: - Derived

@@ -103,9 +103,9 @@ final class TournamentStore: ObservableObject {
             return .known(intVal)
         }
         switch trimmed.lowercased() {
-        case "advanced": return .tier(.advanced)
-        case "novice": return .tier(.novice)
-        default: return nil
+            case "advanced": return .tier(.advanced)
+            case "novice": return .tier(.novice)
+            default: return nil
         }
     }
 
@@ -126,11 +126,11 @@ final class TournamentStore: ObservableObject {
         }
         do {
             switch parsed {
-            case .known(let val):
-                try db.addFencer(name: trimmedName, elo: val)
-            case .tier(let tier):
-                try db.addFencer(name: trimmedName, elo: 0)
-                pendingTier[trimmedName] = tier
+                case .known(let val):
+                    try db.addFencer(name: trimmedName, elo: val)
+                case .tier(let tier):
+                    try db.addFencer(name: trimmedName, elo: 0)
+                    pendingTier[trimmedName] = tier
             }
             await refresh()
         } catch {
@@ -141,35 +141,13 @@ final class TournamentStore: ObservableObject {
     func finalizeRegistration() {
         guard let db else { return }
         do {
-            let known: [Int] = fencers
+            // Known Elo values (exclude those still pending a tier)
+            let known = fencers
                 .filter { pendingTier[$0.name] == nil }
                 .map { max(1, $0.elo) }
                 .sorted()
 
-            let advancedEloInt: Int
-            let noviceEloInt: Int
-
-            if known.isEmpty {
-                advancedEloInt = 1100
-                noviceEloInt = 900
-            } else if known.count == 1 {
-                let base = known[0]
-                advancedEloInt = base + 100
-                noviceEloInt = max(1, base - 100)
-            } else {
-                let n = known.count
-                let lower: [Int]
-                let upper: [Int]
-                if n % 2 == 0 {
-                    lower = Array(known[0..<(n/2)])
-                    upper = Array(known[(n/2)..<n])
-                } else {
-                    lower = Array(known[0..<(n/2)])
-                    upper = Array(known[(n/2 + 1)..<n])
-                }
-                advancedEloInt = medianInt(of: upper)
-                noviceEloInt = max(1, medianInt(of: lower.isEmpty ? [known.first!] : lower))
-            }
+            let (advancedEloInt, noviceEloInt) = RegistrationEloAssigner.assignTierElos(from: known)
 
             for (name, tier) in pendingTier {
                 let val = (tier == .advanced) ? advancedEloInt : noviceEloInt
@@ -181,18 +159,6 @@ final class TournamentStore: ObservableObject {
             Task { await refresh() }
         } catch {
             alertMessage = "Finalize failed: \(error.localizedDescription)"
-        }
-    }
-
-    private func medianInt(of sortedValues: [Int]) -> Int {
-        precondition(!sortedValues.isEmpty, "medianInt(of:) requires non-empty input")
-        let m = sortedValues.count
-        if m % 2 == 1 {
-            return sortedValues[m / 2]
-        } else {
-            let a = sortedValues[m / 2 - 1]
-            let b = sortedValues[m / 2]
-            return Int((Double(a + b) / 2.0).rounded())
         }
     }
 
