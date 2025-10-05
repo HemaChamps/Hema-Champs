@@ -5,7 +5,7 @@ enum CSVExporter {
         var lines: [String] = []
         lines.append("Rank,Name,Elo,Points,Score Differential,Penalties,Matches Played")
         var rank = 0
-        var lastKey: (Int, Int, Int, Int)? = nil
+        var lastKey: (Double, Int, Int, Int)? = nil
 
         for (index, r) in rows.enumerated() {
             let key = (r.elo, r.points, r.scoreDifferential, r.penalties)
@@ -15,7 +15,7 @@ enum CSVExporter {
                 rank = index + 1
                 lastKey = key
             }
-            lines.append("\(rank),\(escape(r.name)),\(r.elo),\(r.points),\(r.scoreDifferential),\(r.penalties),\(r.matchesPlayed)")
+            lines.append("\(rank),\(escape(r.name)),\(eloFormatter.string(from: NSNumber(value: r.elo)) ?? "1.0"),\(r.points),\(r.scoreDifferential),\(r.penalties),\(r.matchesPlayed)")
         }
         let csv = lines.joined(separator: "\n")
         return Data(csv.utf8)

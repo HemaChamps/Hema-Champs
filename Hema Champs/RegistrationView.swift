@@ -17,15 +17,7 @@ struct RegistrationView: View {
     }
 
     @State private var choice: RatingChoice = .known
-    @State private var knownElo: Int? = nil
-
-    private let integerFormatter: NumberFormatter = {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.allowsFloats = false
-        f.minimum = 1
-        return f
-    }()
+    @State private var knownElo: Double? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -61,7 +53,7 @@ struct RegistrationView: View {
                                 if c == .known {
                                     HStack(spacing: 6) {
                                         Text(c.label)
-                                        TextField("Elo", value: $knownElo, formatter: integerFormatter)
+                                        TextField("Elo", value: $knownElo, formatter: eloFormatter)
                                             .textFieldStyle(.roundedBorder)
                                             .frame(width: 120)
                                             .disabled(choice != .known)
@@ -83,7 +75,7 @@ struct RegistrationView: View {
                             let eloString: String
                             switch choice {
                             case .known:
-                                guard let val = knownElo, val > 0 else { return }
+                                guard let val = knownElo, val > 1.0 else { return }
                                 eloString = String(val)
                             case .advanced:
                                 eloString = "advanced"
@@ -121,7 +113,7 @@ struct RegistrationView: View {
         guard !trimmed.isEmpty else { return false }
         switch choice {
         case .known:
-            if let val = knownElo { return val > 0 }
+            if let val = knownElo { return val >= 1.0 }
             return false
         case .advanced, .novice:
             return true

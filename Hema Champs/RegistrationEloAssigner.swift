@@ -11,17 +11,17 @@ enum RegistrationEloAssigner {
     ///   - If even count: lower = first half, upper = second half
     ///   - If odd count: lower = first half (floor), upper = second half (skip median)
     ///   - Advanced = median(upper), Novice = max(1, median(lower or [first]))
-    static func assignTierElos(from knownSortedOrUnsorted: [Int]) -> (advanced: Int, novice: Int) {
+    static func assignTierElos(from knownSortedOrUnsorted: [Double]) -> (advanced: Double, novice: Double) {
         let known = knownSortedOrUnsorted.sorted()
-        guard !known.isEmpty else { return (1100, 900) }
+        guard !known.isEmpty else { return (1100.0, 900.0) }
         if known.count == 1 {
             let base = known[0]
-            return (base + 100, max(1, base - 100))
+            return (base + 100.0, max(1, base - 100.0))
         }
 
         let n = known.count
-        let lower: [Int]
-        let upper: [Int]
+        let lower: [Double]
+        let upper: [Double]
         if n % 2 == 0 {
             lower = Array(known[0..<(n/2)])
             upper = Array(known[(n/2)..<n])
@@ -35,7 +35,7 @@ enum RegistrationEloAssigner {
         return (adv, nov)
     }
 
-    private static func median(of sortedNonEmpty: [Int]) -> Int {
+    private static func median(of sortedNonEmpty: [Double]) -> Double {
         precondition(!sortedNonEmpty.isEmpty)
         let m = sortedNonEmpty.count
         if m % 2 == 1 {
@@ -43,7 +43,7 @@ enum RegistrationEloAssigner {
         } else {
             let a = sortedNonEmpty[m / 2 - 1]
             let b = sortedNonEmpty[m / 2]
-            return Int((Double(a + b) / 2.0).rounded())
+            return (a + b) / 2.0
         }
     }
 }

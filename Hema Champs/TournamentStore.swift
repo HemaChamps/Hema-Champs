@@ -27,7 +27,7 @@ final class TournamentStore: ObservableObject {
     // Track tier inputs during registration
     private enum Tier { case advanced, novice }
     private enum EloInput {
-        case known(Int)
+        case known(Double)
         case tier(Tier)
     }
     private var pendingTier: [String: Tier] = [:]
@@ -99,8 +99,8 @@ final class TournamentStore: ObservableObject {
     private func parseEloOrTier(_ input: String) -> EloInput? {
         let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        if let intVal = Int(trimmed), intVal > 0 {
-            return .known(intVal)
+        if let doubleVal = Double(trimmed), doubleVal >= 1 {
+            return .known(doubleVal)
         }
         switch trimmed.lowercased() {
             case "advanced": return .tier(.advanced)
@@ -129,7 +129,7 @@ final class TournamentStore: ObservableObject {
                 case .known(let val):
                     try db.addFencer(name: trimmedName, elo: val)
                 case .tier(let tier):
-                    try db.addFencer(name: trimmedName, elo: 0)
+                    try db.addFencer(name: trimmedName, elo: 1.0)
                     pendingTier[trimmedName] = tier
             }
             await refresh()
@@ -144,13 +144,13 @@ final class TournamentStore: ObservableObject {
             // Known Elo values (exclude those still pending a tier)
             let known = fencers
                 .filter { pendingTier[$0.name] == nil }
-                .map { max(1, $0.elo) }
+                .map { max(1.0, $0.elo) }
                 .sorted()
 
-            let (advancedEloInt, noviceEloInt) = RegistrationEloAssigner.assignTierElos(from: known)
+            let (advancedElo, noviceElo) = RegistrationEloAssigner.assignTierElos(from: known)
 
             for (name, tier) in pendingTier {
-                let val = (tier == .advanced) ? advancedEloInt : noviceEloInt
+                let val = (tier == .advanced) ? advancedElo : noviceElo
                 try db.setElo(name: name, elo: val)
             }
 
@@ -166,7 +166,7 @@ final class TournamentStore: ObservableObject {
         if let tier = pendingTier[fencer.name] {
             return tier == .advanced ? "Advanced" : "Novice"
         } else {
-            return "Elo: \(fencer.elo)"
+            return "Elo: \(eloFormatter.string(from: NSNumber(value: fencer.elo)) ?? "-")"
         }
     }
 

@@ -4,19 +4,16 @@ enum EloCalculator {
 
     /// Updates Elo ratings based on a match result.
     /// - Parameters:
-    ///   - ratingA: current Elo of A (Int)
-    ///   - ratingB: current Elo of B (Int)
-    ///   - scoreA: points/goals of A
-    ///   - scoreB: points/goals of B
-    /// - Returns: (newRatingA, newRatingB), both Int and clamped to >= 1
-    static func update(ratingA: Int, ratingB: Int, scoreA: Int, scoreB: Int) -> (Int, Int) {
-        // Work in Double internally
-        let ra = Double(ratingA)
-        let rb = Double(ratingB)
+    ///   - ratingA: current Elo of A (Double)
+    ///   - ratingB: current Elo of B (Double)
+    ///   - scoreA: score of A (positive Int)
+    ///   - scoreB: score of B (positive Int)
+    /// - Returns: (newRatingA, newRatingB), both clamped to >= 1
+    static func update(ratingA: Double, ratingB: Double, scoreA: Int, scoreB: Int) -> (Double, Double) {
         let kf = Double(48)
 
         // Expected scores
-        let expectedA = 1.0 / (1.0 + pow(10.0, (rb - ra) / 400.0))
+        let expectedA = 1.0 / (1.0 + pow(10.0, (ratingB - ratingA) / 400.0))
         let expectedB = 1.0 - expectedA
 
         // Actual results (draw = 1/3)
@@ -32,12 +29,23 @@ enum EloCalculator {
         }
 
         // Update ratings
-        let newA = ra + kf * (resultA - expectedA)
-        let newB = rb + kf * (resultB - expectedB)
+        let newA = ratingA + kf * (resultA - expectedA)
+        let newB = ratingB + kf * (resultB - expectedB)
 
-        // Round to Int and clamp to positive
-        let intA = max(1, Int(newA.rounded()))
-        let intB = max(1, Int(newB.rounded()))
+        // Clamp to positive
+        let intA = max(1, newA)
+        let intB = max(1, newB)
         return (intA, intB)
     }
 }
+
+public let eloFormatter: NumberFormatter = {
+    let f = NumberFormatter()
+    f.numberStyle = .decimal
+    f.allowsFloats = true
+    f.minimumFractionDigits = 1
+    f.maximumFractionDigits = 1
+    f.usesGroupingSeparator = false
+    f.minimum = 1
+    return f
+}()

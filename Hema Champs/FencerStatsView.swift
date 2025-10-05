@@ -57,7 +57,7 @@ struct FencerStatsView: View {
 
             if let f = selectedFencer {
                 HStack(spacing: 16) {
-                    stat("Elo", "\(f.elo)")
+                    stat("Elo", eloFormatter.string(from: NSNumber(value: f.elo)) ?? "1.0")
                     stat("Matches", "\(f.matchesPlayed)")
                     stat("Points", "\(pointsForSelected)")
                     stat("Score ±", "\(f.scoreDifferential)")

@@ -11,7 +11,7 @@ final class TournamentDB {
 
     // Fencer columns
     private let f_name = Expression<String>("name")
-    private let f_elo = Expression<Int>("elo")
+    private let f_elo = Expression<Double>("elo")
     private let f_matchesPlayed = Expression<Int>("matches_played")
     private let f_penalties = Expression<Int>("penalties")
     private let f_scoreFor = Expression<Int>("score_for")
@@ -59,7 +59,7 @@ final class TournamentDB {
 
     // MARK: - Fencers
 
-    func addFencer(name: String, elo: Int) throws {
+    func addFencer(name: String, elo: Double) throws {
         let insert = fencers.insert(
             f_name <- name,
             f_elo <- elo
@@ -67,7 +67,7 @@ final class TournamentDB {
         try db.run(insert)
     }
 
-    func setElo(name: String, elo: Int) throws {
+    func setElo(name: String, elo: Double) throws {
         let row = fencers.filter(f_name == name)
         try db.run(row.update(f_elo <- elo))
     }

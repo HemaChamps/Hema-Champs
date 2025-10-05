@@ -3,7 +3,7 @@ import Foundation
 struct Fencer: Identifiable, Hashable {
     var id: String { name }
     let name: String
-    var elo: Int
+    var elo: Double
     var matchesPlayed: Int
     var scoreFor: Int
     var scoreAgainst: Int
@@ -25,7 +25,7 @@ struct MatchRecord: Identifiable, Hashable {
 struct LeaderboardRow: Identifiable, Hashable {
     var id: String { name }
     let name: String
-    let elo: Int
+    let elo: Double
     let points: Int
     let scoreDifferential: Int
     let penalties: Int

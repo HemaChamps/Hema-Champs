@@ -30,7 +30,7 @@ struct LeaderboardView: View {
                     Text("\(row.penalties)").monospacedDigit()
                 }.width(40)
                 TableColumn("Elo") { row in
-                    Text("\(row.elo)").monospacedDigit()
+                    Text(NSNumber(value: row.elo), formatter: eloFormatter).monospacedDigit()
                 }.width(80)
             }
             .frame(minHeight: 260)
