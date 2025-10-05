@@ -17,9 +17,6 @@ struct LeaderboardView: View {
                         Text(row.name)
                     }
                 }
-                TableColumn("Elo") { row in
-                    Text("\(Int(row.elo.rounded()))").monospacedDigit()
-                }.width(80)
                 TableColumn("MP") { row in
                     Text("\(row.matchesPlayed)").monospacedDigit()
                 }.width(40)
@@ -32,6 +29,9 @@ struct LeaderboardView: View {
                 TableColumn("Pen") { row in
                     Text("\(row.penalties)").monospacedDigit()
                 }.width(40)
+                TableColumn("Elo") { row in
+                    Text("\(row.elo)").monospacedDigit()
+                }.width(80)
             }
             .frame(minHeight: 260)
         }
@@ -45,11 +45,13 @@ struct LeaderboardView: View {
     }
 
     private func rank(for row: LeaderboardRow) -> String {
+        // Rank consistent with TournamentDB.leaderboard sorting:
+        // points desc, scoreDifferential desc, penalties asc, then name as stable fallback.
         let rows = store.leaderboard
         var rank = 0
-        var lastKey: (Double, Int, Int, Int)? = nil
+        var lastKey: (Int, Int, Int)? = nil // (points, scoreDifferential, penalties)
         for (idx, r) in rows.enumerated() {
-            let k = (r.elo, r.points, r.scoreDifferential, r.penalties)
+            let k = (r.points, r.scoreDifferential, r.penalties)
             if lastKey == nil || k != lastKey! {
                 rank = idx + 1
                 lastKey = k

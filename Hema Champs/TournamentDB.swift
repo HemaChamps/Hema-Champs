@@ -11,7 +11,7 @@ final class TournamentDB {
 
     // Fencer columns
     private let f_name = Expression<String>("name")
-    private let f_elo = Expression<Double>("elo")
+    private let f_elo = Expression<Int>("elo")
     private let f_matchesPlayed = Expression<Int>("matches_played")
     private let f_penalties = Expression<Int>("penalties")
     private let f_scoreFor = Expression<Int>("score_for")
@@ -59,7 +59,7 @@ final class TournamentDB {
 
     // MARK: - Fencers
 
-    func addFencer(name: String, elo: Double) throws {
+    func addFencer(name: String, elo: Int) throws {
         let insert = fencers.insert(
             f_name <- name,
             f_elo <- elo
@@ -67,7 +67,7 @@ final class TournamentDB {
         try db.run(insert)
     }
 
-    func setElo(name: String, elo: Double) throws {
+    func setElo(name: String, elo: Int) throws {
         let row = fencers.filter(f_name == name)
         try db.run(row.update(f_elo <- elo))
     }
@@ -126,8 +126,8 @@ final class TournamentDB {
         try updateFencerAfterMatch(name: a, scored: scoreA, received: scoreB, penalties: penaltiesA)
         try updateFencerAfterMatch(name: b, scored: scoreB, received: scoreA, penalties: penaltiesB)
 
-        // Update Elo (draw = 1/3) using the original mapping
-        try updateEloAfterMatch(a: a, b: b, scoreA: scoreA, scoreB: scoreB, kFactor: 24.0)
+        // Update Elo (draw = 1/3) using higher volatility (K=48)
+        try updateEloAfterMatch(a: a, b: b, scoreA: scoreA, scoreB: scoreB, kFactor: 48.0)
     }
 
     private func updateFencerAfterMatch(name: String, scored: Int, received: Int, penalties: Int) throws {
@@ -156,14 +156,19 @@ final class TournamentDB {
         }
     }
 
-    private func updateEloAfterMatch(a: String, b: String, scoreA: Int, scoreB: Int, kFactor: Double = 24.0) throws {
+    private func updateEloAfterMatch(a: String, b: String, scoreA: Int, scoreB: Int, kFactor: Double = 48.0) throws {
         guard
             let rowA = try db.pluck(fencers.filter(f_name == a)),
             let rowB = try db.pluck(fencers.filter(f_name == b))
         else { return }
 
-        var ratingA = rowA[f_elo]
-        var ratingB = rowB[f_elo]
+        // Read current ratings
+        let eloA = rowA[f_elo]
+        let eloB = rowB[f_elo]
+
+        // Compute in Double
+        var ratingA = Double(eloA)
+        var ratingB = Double(eloB)
 
         // Expected scores
         let expectedA = 1.0 / (1.0 + pow(10.0, (ratingB - ratingA) / 400.0))
@@ -189,8 +194,8 @@ final class TournamentDB {
         let intA = max(1, Int(ratingA.rounded()))
         let intB = max(1, Int(ratingB.rounded()))
 
-        try db.run(fencers.filter(f_name == a).update(f_elo <- Double(intA)))
-        try db.run(fencers.filter(f_name == b).update(f_elo <- Double(intB)))
+        try db.run(fencers.filter(f_name == a).update(f_elo <- intA))
+        try db.run(fencers.filter(f_name == b).update(f_elo <- intB))
     }
 
     // MARK: - Derived
@@ -241,9 +246,8 @@ final class TournamentDB {
             )
         }
 
-        // Sort with tie-breakers and head-to-head
+        // Sort with tie-breakers: points, diff, penalties, head-to-head, then name
         rows.sort { a, b in
-            if a.elo != b.elo { return a.elo > b.elo }
             if a.points != b.points { return a.points > b.points }
             if a.scoreDifferential != b.scoreDifferential { return a.scoreDifferential > b.scoreDifferential }
             if a.penalties != b.penalties { return a.penalties < b.penalties }
@@ -259,3 +263,4 @@ final class TournamentDB {
         return rows
     }
 }
+

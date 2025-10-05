@@ -17,6 +17,7 @@ struct Matchmaker {
     }
 
     /// Suggest up to top 3 pairs among available fencers.
+    /// Ensures each fencer appears at most once across the top 3.
     /// - Parameters:
     ///   - fencers: all fencers
     ///   - playedPairs: set of already played pairs (unordered)
@@ -57,12 +58,25 @@ struct Matchmaker {
             }
         }
 
-        // Prefer cross-bucket pairs, but fall back to same-bucket to make up to 3
+        // Prefer cross-bucket pairs, but ensure uniqueness across up to 3 suggestions.
         var result: [(Fencer, Fencer)] = []
-        result.append(contentsOf: cross.prefix(3))
+        var used: Set<String> = []
+
+        func appendUnique(from list: [(Fencer, Fencer)], limit: Int) {
+            for (a, b) in list {
+                if result.count >= limit { break }
+                if used.contains(a.name) || used.contains(b.name) { continue }
+                result.append((a, b))
+                used.insert(a.name)
+                used.insert(b.name)
+            }
+        }
+
+        appendUnique(from: cross, limit: 3)
         if result.count < 3 {
-            result.append(contentsOf: same.prefix(3 - result.count))
+            appendUnique(from: same, limit: 3)
         }
         return result
     }
 }
+

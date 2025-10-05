@@ -4,13 +4,13 @@ import Testing
 @Suite("Matchmaker")
 struct MatchmakerTests {
 
-    private func makeFencer(_ name: String, elo: Double, mp: Int = 0) -> Fencer {
+    private func makeFencer(_ name: String, elo: Int, mp: Int = 0) -> Fencer {
         Fencer(name: name, elo: elo, matchesPlayed: mp, scoreFor: 0, scoreAgainst: 0, penalties: 0)
     }
 
     @Test("Single bucket when < 10 fencers")
     func singleBucket() throws {
-        let fs = (1...8).map { makeFencer("F\($0)", elo: Double(1000 + $0)) }
+        let fs = (1...8).map { makeFencer("F\($0)", elo: 1000 + $0) }
         let buckets = Matchmaker.assignBuckets(fs)
         let unique = Set(buckets.values)
         #expect(unique.count == 1)
@@ -19,7 +19,7 @@ struct MatchmakerTests {
     @Test("Suggest up to 3 pairs in single-bucket tournaments")
     func suggestThreeInOneBucket() throws {
         // 8 available fencers, no rematches, same matchesPlayed
-        let fs = (1...8).map { makeFencer("F\($0)", elo: Double(1500 + (9 - $0))) }
+        let fs = (1...8).map { makeFencer("F\($0)", elo: 1500 + (9 - $0)) }
         let pairs = Matchmaker.suggestPairs(fencers: fs, playedPairs: [], busy: [])
         #expect(pairs.count == 3)
         // Ensure all pairs are unique and valid

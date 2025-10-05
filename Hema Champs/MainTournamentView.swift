@@ -14,6 +14,16 @@ struct MainTournamentView: View {
         return FileService.shared.parseTournamentName(from: url) ?? "Tournament"
     }
 
+    // Binding to present an alert when store.alertMessage is non-nil
+    private var isAlertPresented: Binding<Bool> {
+        Binding(
+            get: { store.alertMessage != nil },
+            set: { presented in
+                if !presented { store.alertMessage = nil }
+            }
+        )
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
@@ -65,6 +75,11 @@ struct MainTournamentView: View {
             }
             .padding()
         }
+        .alert("Notice", isPresented: isAlertPresented, actions: {
+            Button("OK", role: .cancel) { }
+        }, message: {
+            Text(store.alertMessage ?? "")
+        })
     }
 }
 
@@ -82,3 +97,4 @@ struct DataDocument: FileDocument {
         FileWrapper(regularFileWithContents: data)
     }
 }
+

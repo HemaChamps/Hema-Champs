@@ -26,16 +26,21 @@ struct NotificationsView: View {
     private func notifications() -> [Note] {
         var notes: [Note] = []
 
-        // Fairness: look at available fencers only
-        let available = store.fencers.filter { !store.busyNames.contains($0.name) }
-        let maxMP = available.map { $0.matchesPlayed }.max() ?? 0
-        let minMP = available.map { $0.matchesPlayed }.min() ?? 0
+        // Show any alert message from the store prominently
+        if let msg = store.alertMessage, !msg.isEmpty {
+            notes.append(Note(message: msg, color: .red))
+        }
+
+        // Fairness: compare across the entire tournament (all fencers)
+        let all = store.fencers
+        let maxMP = all.map { $0.matchesPlayed }.max() ?? 0
+        let minMP = all.map { $0.matchesPlayed }.min() ?? 0
         let delta = maxMP - minMP
 
         if delta >= 2 {
-            notes.append(Note(message: "Some available fencers are 2+ matches behind.", color: .red))
+            notes.append(Note(message: "Some fencers are 2+ matches behind.", color: .red))
         } else if delta == 1 {
-            notes.append(Note(message: "Some available fencers are 1 match behind.", color: .orange))
+            notes.append(Note(message: "Some fencers are 1 match behind.", color: .orange))
         }
 
         switch store.suggestedPairs.count {
@@ -55,3 +60,4 @@ struct NotificationsView: View {
         return notes
     }
 }
+

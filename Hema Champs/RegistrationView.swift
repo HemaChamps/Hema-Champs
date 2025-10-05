@@ -17,7 +17,7 @@ struct RegistrationView: View {
     }
 
     @State private var choice: RatingChoice = .known
-    @State private var knownElo: Double? = nil
+    @State private var knownElo: Int? = nil
 
     private let integerFormatter: NumberFormatter = {
         let f = NumberFormatter()
@@ -84,7 +84,7 @@ struct RegistrationView: View {
                             switch choice {
                             case .known:
                                 guard let val = knownElo, val > 0 else { return }
-                                eloString = String(Int(val.rounded()))
+                                eloString = String(val)
                             case .advanced:
                                 eloString = "advanced"
                             case .novice:
@@ -128,3 +128,4 @@ struct RegistrationView: View {
         }
     }
 }
+

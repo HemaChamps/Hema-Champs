@@ -12,10 +12,10 @@ struct SuggestionsView: View {
                 ForEach(Array(store.suggestedPairs.prefix(3)).indices, id: \.self) { idx in
                     let pair = store.suggestedPairs[idx]
                     HStack {
-                        coloredName(pair.0, vs: pair.1)
+                        coloredName(pair.0)
                         Text("vs")
                             .foregroundStyle(.secondary)
-                        coloredName(pair.1, vs: pair.0)
+                        coloredName(pair.1)
                         Spacer()
                         Button("Start Match") {
                             store.startMatch(a: pair.0.name, b: pair.1.name)
@@ -26,16 +26,19 @@ struct SuggestionsView: View {
         }
     }
 
-    private func coloredName(_ a: Fencer, vs b: Fencer) -> some View {
-        // Highlight the fencer who is behind on matches played
+    private func coloredName(_ f: Fencer) -> some View {
+        // Compare to tournament-wide max matches played
+        let maxMP = store.fencers.map { $0.matchesPlayed }.max() ?? 0
+        let diff = maxMP - f.matchesPlayed
         let color: Color
-        if a.matchesPlayed < b.matchesPlayed {
+        if diff >= 2 {
+            color = .blue
+        } else if diff == 1 {
             color = .green
-        } else if a.matchesPlayed > b.matchesPlayed {
-            color = .secondary
         } else {
             color = .primary
         }
-        return Text(a.name).foregroundStyle(color)
+        return Text(f.name).foregroundStyle(color)
     }
 }
+

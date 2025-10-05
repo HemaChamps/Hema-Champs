@@ -127,9 +127,9 @@ final class TournamentStore: ObservableObject {
         do {
             switch parsed {
             case .known(let val):
-                try db.addFencer(name: trimmedName, elo: Double(val))
+                try db.addFencer(name: trimmedName, elo: val)
             case .tier(let tier):
-                try db.addFencer(name: trimmedName, elo: 0.0)
+                try db.addFencer(name: trimmedName, elo: 0)
                 pendingTier[trimmedName] = tier
             }
             await refresh()
@@ -143,7 +143,7 @@ final class TournamentStore: ObservableObject {
         do {
             let known: [Int] = fencers
                 .filter { pendingTier[$0.name] == nil }
-                .map { max(1, Int($0.elo.rounded())) }
+                .map { max(1, $0.elo) }
                 .sorted()
 
             let advancedEloInt: Int
@@ -173,7 +173,7 @@ final class TournamentStore: ObservableObject {
 
             for (name, tier) in pendingTier {
                 let val = (tier == .advanced) ? advancedEloInt : noviceEloInt
-                try db.setElo(name: name, elo: Double(val))
+                try db.setElo(name: name, elo: val)
             }
 
             pendingTier.removeAll()
@@ -200,7 +200,7 @@ final class TournamentStore: ObservableObject {
         if let tier = pendingTier[fencer.name] {
             return tier == .advanced ? "Advanced" : "Novice"
         } else {
-            return "Elo: \(Int(fencer.elo.rounded()))"
+            return "Elo: \(fencer.elo)"
         }
     }
 
@@ -252,3 +252,4 @@ final class TournamentStore: ObservableObject {
         (try? FileService.shared.listDBFiles()) ?? []
     }
 }
+

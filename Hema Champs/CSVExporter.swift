@@ -5,7 +5,7 @@ enum CSVExporter {
         var lines: [String] = []
         lines.append("Rank,Name,Elo,Points,Score Differential,Penalties,Matches Played")
         var rank = 0
-        var lastKey: (Double, Int, Int, Int)? = nil
+        var lastKey: (Int, Int, Int, Int)? = nil
 
         for (index, r) in rows.enumerated() {
             let key = (r.elo, r.points, r.scoreDifferential, r.penalties)
@@ -15,7 +15,7 @@ enum CSVExporter {
                 rank = index + 1
                 lastKey = key
             }
-            lines.append("\(rank),\(escape(r.name)),\(formatElo(r.elo)),\(r.points),\(r.scoreDifferential),\(r.penalties),\(r.matchesPlayed)")
+            lines.append("\(rank),\(escape(r.name)),\(r.elo),\(r.points),\(r.scoreDifferential),\(r.penalties),\(r.matchesPlayed)")
         }
         let csv = lines.joined(separator: "\n")
         return Data(csv.utf8)
@@ -35,10 +35,5 @@ enum CSVExporter {
             return "\"\(s.replacingOccurrences(of: "\"", with: "\"\""))\""
         }
         return s
-    }
-
-    private static func formatElo(_ d: Double) -> String {
-        let intVal = max(1, Int(d.rounded()))
-        return String(intVal)
     }
 }
