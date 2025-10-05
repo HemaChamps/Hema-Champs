@@ -8,6 +8,13 @@ struct MatchmakerTests {
         Fencer(name: name, elo: elo, matchesPlayed: mp, scoreFor: 0, scoreAgainst: 0, penalties: 0)
     }
 
+    // Helper to check if a (name1, name2) pair exists in either order
+    private func containsPair(_ pairs: [(Fencer, Fencer)], _ a: String, _ b: String) -> Bool {
+        pairs.contains { (x, y) in
+            (x.name == a && y.name == b) || (x.name == b && y.name == a)
+        }
+    }
+
     @Test("Single bucket when < 10 fencers")
     func singleBucket() throws {
         let fs = (1...8).map { makeFencer("F\($0)", elo: 1000 + $0) }
@@ -24,7 +31,7 @@ struct MatchmakerTests {
         #expect(pairs.count == 3)
         // Ensure all pairs are unique and valid
         let names = Set(fs.map(\.name))
-        for (a,b) in pairs {
+        for (a, b) in pairs {
             #expect(a.name != b.name)
             #expect(names.contains(a.name) && names.contains(b.name))
         }
@@ -35,7 +42,8 @@ struct MatchmakerTests {
         let a = makeFencer("A", elo: 1600, mp: 0)
         let b = makeFencer("B", elo: 1500, mp: 3) // diff 3
         let c = makeFencer("C", elo: 1550, mp: 0)
-        let pairs = Matchmaker.suggestPairs(fencers: [a,b,c], playedPairs: [], busy: [])
-        #expect(!pairs.contains(where: { ($0.0.name == "A" && $0.1.name == "B") || ($0.0.name == "B" && $0.1.name == "A") }))
+        let pairs = Matchmaker.suggestPairs(fencers: [a, b, c], playedPairs: [], busy: [])
+        #expect(!containsPair(pairs, "A", "B"))
     }
 }
+
