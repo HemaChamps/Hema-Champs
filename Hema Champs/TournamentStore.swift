@@ -217,5 +217,22 @@ final class TournamentStore: ObservableObject {
     var availableDBs: [URL] {
         (try? FileService.shared.listDBFiles()) ?? []
     }
-}
 
+    // MARK: - Reset to Startup (Command+N)
+
+    func resetToStartup() {
+        // Drop the current session and return to StartupView
+        dbPath = nil
+        db = nil
+
+        fencers.removeAll()
+        matches.removeAll()
+        leaderboard.removeAll()
+
+        registrationClosed = false
+        ongoing.removeAll()
+
+        pendingTier.removeAll()
+        alertMessage = nil
+    }
+}

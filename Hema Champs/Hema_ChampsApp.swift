@@ -31,8 +31,10 @@ struct Hema_ChampsApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Tournament…") {
-                    store.presentCreateNewTournament = true
-                }.keyboardShortcut("N")
+                    // Drop current session and return to StartupView
+                    store.resetToStartup()
+                }
+                .keyboardShortcut("n", modifiers: .command)
             }
         }
     }
