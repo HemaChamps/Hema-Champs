@@ -126,8 +126,8 @@ final class TournamentDB {
         try updateFencerAfterMatch(name: a, scored: scoreA, received: scoreB, penalties: penaltiesA)
         try updateFencerAfterMatch(name: b, scored: scoreB, received: scoreA, penalties: penaltiesB)
 
-        // Update Elo (draw = 1/3) using helper, with higher volatility (K=48)
-        try updateEloAfterMatch(a: a, b: b, scoreA: scoreA, scoreB: scoreB, kFactor: 48)
+        // Update Elo (draw = 1/3) using helper
+        try updateEloAfterMatch(a: a, b: b, scoreA: scoreA, scoreB: scoreB,)
     }
 
     private func updateFencerAfterMatch(name: String, scored: Int, received: Int, penalties: Int) throws {
@@ -156,7 +156,7 @@ final class TournamentDB {
         }
     }
 
-    private func updateEloAfterMatch(a: String, b: String, scoreA: Int, scoreB: Int, kFactor: Int = 48) throws {
+    private func updateEloAfterMatch(a: String, b: String, scoreA: Int, scoreB: Int) throws {
         guard
             let rowA = try db.pluck(fencers.filter(f_name == a)),
             let rowB = try db.pluck(fencers.filter(f_name == b))
@@ -165,7 +165,7 @@ final class TournamentDB {
         let currentA = rowA[f_elo]
         let currentB = rowB[f_elo]
 
-        let (newA, newB) = EloCalculator.update(ratingA: currentA, ratingB: currentB, scoreA: scoreA, scoreB: scoreB, k: kFactor)
+        let (newA, newB) = EloCalculator.update(ratingA: currentA, ratingB: currentB, scoreA: scoreA, scoreB: scoreB)
 
         try db.run(fencers.filter(f_name == a).update(f_elo <- newA))
         try db.run(fencers.filter(f_name == b).update(f_elo <- newB))

@@ -1,0 +1,38 @@
+{
+  "configurations" : [
+    {
+      "id" : "2097FB72-01FA-4E8B-A2A6-7811B92D65BE",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:Hema Champs.xcodeproj",
+      "identifier" : "E11D0B172E9085B1009DA9B3",
+      "name" : "Hema Champs"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Hema Champs.xcodeproj",
+        "identifier" : "E11D0B242E9085B2009DA9B3",
+        "name" : "Hema ChampsTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Hema Champs.xcodeproj",
+        "identifier" : "E11D0B2E2E9085B2009DA9B3",
+        "name" : "Hema ChampsUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

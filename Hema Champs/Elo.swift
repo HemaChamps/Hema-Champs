@@ -8,13 +8,12 @@ enum EloCalculator {
     ///   - ratingB: current Elo of B (Int)
     ///   - scoreA: points/goals of A
     ///   - scoreB: points/goals of B
-    ///   - k: K-factor (volatility), default 48
     /// - Returns: (newRatingA, newRatingB), both Int and clamped to >= 1
-    static func update(ratingA: Int, ratingB: Int, scoreA: Int, scoreB: Int, k: Int = 48) -> (Int, Int) {
+    static func update(ratingA: Int, ratingB: Int, scoreA: Int, scoreB: Int) -> (Int, Int) {
         // Work in Double internally
         let ra = Double(ratingA)
         let rb = Double(ratingB)
-        let kf = Double(k)
+        let kf = Double(48)
 
         // Expected scores
         let expectedA = 1.0 / (1.0 + pow(10.0, (rb - ra) / 400.0))

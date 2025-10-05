@@ -13,8 +13,8 @@ struct LeaderboardAndDBTests {
             try db.addFencer(name: "C", elo: 1000)
 
             // A beats B (3 pts), B beats C (3 pts), A draws C (1-1)
-            try db.recordMatch(a: "A", b: "B", scoreA: 5, scoreB: 3, penaltiesA: 1, penaltiesB: 0)
-            try db.recordMatch(a: "B", b: "C", scoreA: 2, scoreB: 1, penaltiesA: 0, penaltiesB: 2)
+            try db.recordMatch(a: "A", b: "B", scoreA: 5, scoreB: 3, penaltiesA: 1, penaltiesB: 1)
+            try db.recordMatch(a: "B", b: "C", scoreA: 2, scoreB: 1, penaltiesA: 2, penaltiesB: 0)
             try db.recordMatch(a: "A", b: "C", scoreA: 4, scoreB: 4, penaltiesA: 0, penaltiesB: 0)
 
             let pts = try db.pointsByFencer()
@@ -30,17 +30,17 @@ struct LeaderboardAndDBTests {
             #expect(a.matchesPlayed == 2)
             #expect(a.scoreFor == 9)       // 5 + 4
             #expect(a.scoreAgainst == 7)   // 3 + 4
-            #expect(a.penalties == 1)
+            #expect(a.penalties == 1)      // 1 + 0
 
             #expect(b.matchesPlayed == 2)
             #expect(b.scoreFor == 5)       // 3 + 2
             #expect(b.scoreAgainst == 6)   // 5 + 1
-            #expect(b.penalties == 2)      // 0 + 2
+            #expect(b.penalties == 3)      // 1 + 2
 
             #expect(c.matchesPlayed == 2)
             #expect(c.scoreFor == 5)       // 1 + 4
             #expect(c.scoreAgainst == 6)   // 2 + 4
-            #expect(c.penalties == 2)
+            #expect(c.penalties == 0)      // 0 + 0
 
             // Leaderboard ranks by points, then diff, then penalties, head-to-head
             let board = try db.leaderboard()
@@ -97,7 +97,7 @@ struct LeaderboardAndDBTests {
         }
     }
 
-    @Test("Elo updates: stored as Int, moves in expected direction with K=48")
+    @Test("Elo updates: stored as Int, moves in expected direction")
     func eloUpdates() throws {
         try TestsSupport.withTempDB { path in
             let db = try TournamentDB(path: path)

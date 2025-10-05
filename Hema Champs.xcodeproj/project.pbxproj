@@ -7,13 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		E16854F82E91F929000E8CF8 /* TestsSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16854F72E91F929000E8CF8 /* TestsSupport.swift */; };
-		E16854FA2E91F941000E8CF8 /* LeaderboardAndDBTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16854F92E91F941000E8CF8 /* LeaderboardAndDBTests.swift */; };
-		E16854FC2E91F94B000E8CF8 /* MatchmakerAdditionalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16854FB2E91F94B000E8CF8 /* MatchmakerAdditionalTests.swift */; };
-		E16854FE2E91F9D5000E8CF8 /* Elo.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16854FD2E91F9D5000E8CF8 /* Elo.swift */; };
-		E16855002E91F9F5000E8CF8 /* EloCalculatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16854FF2E91F9F5000E8CF8 /* EloCalculatorTests.swift */; };
-		E16855022E91FA86000E8CF8 /* RegistrationEloAssigner.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16855012E91FA86000E8CF8 /* RegistrationEloAssigner.swift */; };
-		E16855042E91FA8D000E8CF8 /* RegistrationEloAssignerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16855032E91FA8D000E8CF8 /* RegistrationEloAssignerTests.swift */; };
 		E19A5AB02E908DEB00A1AED7 /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = E19A5AAF2E908DEB00A1AED7 /* SQLite */; };
 		E19A5AE22E90BE3100A1AED7 /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = E19A5AE12E90BE3100A1AED7 /* SQLite */; };
 		E19A5AE42E90BE4A00A1AED7 /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = E19A5AE32E90BE4A00A1AED7 /* SQLite */; };
@@ -40,14 +33,25 @@
 		E11D0B182E9085B1009DA9B3 /* Hema Champs.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Hema Champs.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E11D0B252E9085B2009DA9B3 /* Hema ChampsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Hema ChampsTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		E11D0B2F2E9085B2009DA9B3 /* Hema ChampsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "Hema ChampsUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		E16854F72E91F929000E8CF8 /* TestsSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestsSupport.swift; sourceTree = "<group>"; };
-		E16854F92E91F941000E8CF8 /* LeaderboardAndDBTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardAndDBTests.swift; sourceTree = "<group>"; };
-		E16854FB2E91F94B000E8CF8 /* MatchmakerAdditionalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchmakerAdditionalTests.swift; sourceTree = "<group>"; };
-		E16854FD2E91F9D5000E8CF8 /* Elo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Elo.swift; sourceTree = "<group>"; };
-		E16854FF2E91F9F5000E8CF8 /* EloCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EloCalculatorTests.swift; sourceTree = "<group>"; };
-		E16855012E91FA86000E8CF8 /* RegistrationEloAssigner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistrationEloAssigner.swift; sourceTree = "<group>"; };
-		E16855032E91FA8D000E8CF8 /* RegistrationEloAssignerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegistrationEloAssignerTests.swift; sourceTree = "<group>"; };
+		E1B92B152E92044E00914212 /* Hema Champs.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Hema Champs.xctestplan"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E1E711C32E91FC8200EDF137 /* Exceptions for "Hema ChampsTests" folder in "Hema Champs" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TestsSupport.swift,
+			);
+			target = E11D0B172E9085B1009DA9B3 /* Hema Champs */;
+		};
+		E1E711C42E91FC8200EDF137 /* Exceptions for "Hema ChampsTests" folder in "Hema ChampsTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TestsSupport.swift,
+			);
+			target = E11D0B242E9085B2009DA9B3 /* Hema ChampsTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E11D0B1A2E9085B1009DA9B3 /* Hema Champs */ = {
@@ -57,6 +61,10 @@
 		};
 		E11D0B282E9085B2009DA9B3 /* Hema ChampsTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E1E711C32E91FC8200EDF137 /* Exceptions for "Hema ChampsTests" folder in "Hema Champs" target */,
+				E1E711C42E91FC8200EDF137 /* Exceptions for "Hema ChampsTests" folder in "Hema ChampsTests" target */,
+			);
 			path = "Hema ChampsTests";
 			sourceTree = "<group>";
 		};
@@ -98,18 +106,12 @@
 		E11D0B0F2E9085B1009DA9B3 = {
 			isa = PBXGroup;
 			children = (
+				E1B92B152E92044E00914212 /* Hema Champs.xctestplan */,
 				E11D0B1A2E9085B1009DA9B3 /* Hema Champs */,
 				E11D0B282E9085B2009DA9B3 /* Hema ChampsTests */,
 				E11D0B322E9085B2009DA9B3 /* Hema ChampsUITests */,
 				E19A5ADE2E90BE0900A1AED7 /* Frameworks */,
 				E11D0B192E9085B1009DA9B3 /* Products */,
-				E16854F72E91F929000E8CF8 /* TestsSupport.swift */,
-				E16854F92E91F941000E8CF8 /* LeaderboardAndDBTests.swift */,
-				E16854FB2E91F94B000E8CF8 /* MatchmakerAdditionalTests.swift */,
-				E16854FD2E91F9D5000E8CF8 /* Elo.swift */,
-				E16854FF2E91F9F5000E8CF8 /* EloCalculatorTests.swift */,
-				E16855012E91FA86000E8CF8 /* RegistrationEloAssigner.swift */,
-				E16855032E91FA8D000E8CF8 /* RegistrationEloAssignerTests.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -280,13 +282,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E16855002E91F9F5000E8CF8 /* EloCalculatorTests.swift in Sources */,
-				E16855022E91FA86000E8CF8 /* RegistrationEloAssigner.swift in Sources */,
-				E16854FA2E91F941000E8CF8 /* LeaderboardAndDBTests.swift in Sources */,
-				E16855042E91FA8D000E8CF8 /* RegistrationEloAssignerTests.swift in Sources */,
-				E16854FE2E91F9D5000E8CF8 /* Elo.swift in Sources */,
-				E16854F82E91F929000E8CF8 /* TestsSupport.swift in Sources */,
-				E16854FC2E91F94B000E8CF8 /* MatchmakerAdditionalTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
