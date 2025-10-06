@@ -20,6 +20,8 @@ struct SuggestionsView: View {
                         Button("Start Match") {
                             store.startMatch(a: pair.0.name, b: pair.1.name)
                         }
+                        .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.20, green: 0.20, blue: 0.20),
+                                                          hoverColor: .gray))
                     }
                 }
             }

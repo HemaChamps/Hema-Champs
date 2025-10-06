@@ -10,6 +10,8 @@ final class FileService {
 
     enum FileServiceError: Error {
         case documentsUnavailable
+        case sourceNotFound
+        case invalidDestination
     }
 
     func documentsDirectory() throws -> URL {
@@ -91,6 +93,29 @@ final class FileService {
         return candidate
     }
 
+    // MARK: - Delete
+
+    func deleteDB(at url: URL) throws {
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        try FileManager.default.removeItem(at: url)
+    }
+
+    // MARK: - Export (copy DB to user-chosen destination)
+
+    func exportDB(from sourceURL: URL, to destinationURL: URL) throws {
+        guard FileManager.default.fileExists(atPath: sourceURL.path) else { throw FileServiceError.sourceNotFound }
+        let destDir = destinationURL.deletingLastPathComponent()
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: destDir.path, isDirectory: &isDir), isDir.boolValue else {
+            throw FileServiceError.invalidDestination
+        }
+        // If a file exists at destination, replace it.
+        if FileManager.default.fileExists(atPath: destinationURL.path) {
+            try FileManager.default.removeItem(at: destinationURL)
+        }
+        try FileManager.default.copyItem(at: sourceURL, to: destinationURL)
+    }
+
     #if os(macOS)
     // Optional helpers if you later want Save/Open panels
     func chooseSaveURL(defaultFilename: String) async -> URL? {
@@ -125,5 +150,22 @@ final class FileService {
             return panel.runModal() == .OK ? panel.url : nil
         }
     }
+
+    func chooseExportDBURL(defaultFilename: String) async -> URL? {
+        await MainActor.run {
+            let panel = NSSavePanel()
+            panel.title = "Export Tournament Database"
+            panel.nameFieldStringValue = defaultFilename
+            panel.canCreateDirectories = true
+            if #available(macOS 12.0, *) {
+                let dbType = UTType(filenameExtension: "db") ?? .data
+                panel.allowedContentTypes = [dbType]
+            } else {
+                panel.allowedFileTypes = ["db"]
+            }
+            return panel.runModal() == .OK ? panel.url : nil
+        }
+    }
     #endif
 }
+

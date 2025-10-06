@@ -30,9 +30,13 @@ struct OngoingMatchesView: View {
                         Button("Conclude") {
                             Task { await store.concludeMatch(m) }
                         }
+                        .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
+                                                          hoverColor: .blue))
                         Button("Cancel") {
                             store.cancelOngoing(m.id)
                         }
+                        .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.30, green: 0.10, blue: 0.10),
+                                                          hoverColor: .red))
                     }
                 }
             }

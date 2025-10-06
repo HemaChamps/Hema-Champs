@@ -5,6 +5,14 @@ import Combine
 @MainActor
 final class TournamentStore: ObservableObject {
 
+    // Simple tab routing for the main TabView
+    enum Tab: Hashable {
+        case board, history, stats
+    }
+
+    @Published var selectedTab: Tab = .board
+    @Published var selectedFencerName: String?
+
     // DB lifecycle
     @Published var dbPath: String?
     private var db: TournamentDB?
@@ -67,6 +75,8 @@ final class TournamentStore: ObservableObject {
 
             pendingTier.removeAll()
             ongoing.removeAll()
+            selectedTab = .board
+            selectedFencerName = nil
             await refresh()
         } catch {
             alertMessage = "Failed to open database: \(error.localizedDescription)"
@@ -212,10 +222,64 @@ final class TournamentStore: ObservableObject {
         CSVExporter.leaderboardCSV(leaderboard)
     }
 
+    #if os(macOS)
+    func exportCurrentDB() async {
+        guard let path = dbPath else {
+            alertMessage = "No tournament loaded."
+            return
+        }
+        let sourceURL = URL(fileURLWithPath: path)
+        let defaultName = sourceURL.lastPathComponent
+        if let destURL = await FileService.shared.chooseExportDBURL(defaultFilename: defaultName) {
+            do {
+                try FileService.shared.exportDB(from: sourceURL, to: destURL)
+                alertMessage = "Exported database to \(destURL.path)"
+            } catch {
+                alertMessage = "Export failed: \(error.localizedDescription)"
+            }
+        }
+    }
+    #endif
+
     // MARK: - Startup
 
     var availableDBs: [URL] {
         (try? FileService.shared.listDBFiles()) ?? []
+    }
+
+    func notifyFileListChanged() {
+        // Force views depending on availableDBs to refresh
+        objectWillChange.send()
+    }
+
+    // MARK: - Delete / Reset
+
+    func deleteCurrentTournament() async {
+        guard let path = dbPath else {
+            alertMessage = "No tournament loaded."
+            return
+        }
+        do {
+            try FileService.shared.deleteDB(at: URL(fileURLWithPath: path))
+            resetToStartup()
+            alertMessage = "Tournament deleted."
+        } catch {
+            alertMessage = "Delete failed: \(error.localizedDescription)"
+        }
+    }
+
+    func deleteTournament(at url: URL) async {
+        // If deleting the currently opened DB, also reset to startup.
+        do {
+            try FileService.shared.deleteDB(at: url)
+            if let current = dbPath, URL(fileURLWithPath: current).standardizedFileURL == url.standardizedFileURL {
+                resetToStartup()
+            } else {
+                notifyFileListChanged()
+            }
+        } catch {
+            alertMessage = "Delete failed: \(error.localizedDescription)"
+        }
     }
 
     // MARK: - Reset to Startup (Command+N)
@@ -233,6 +297,8 @@ final class TournamentStore: ObservableObject {
         ongoing.removeAll()
 
         pendingTier.removeAll()
+        selectedTab = .board
+        selectedFencerName = nil
         alertMessage = nil
     }
 }

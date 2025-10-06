@@ -2,6 +2,8 @@ import SwiftUI
 
 struct LeaderboardView: View {
     @EnvironmentObject var store: TournamentStore
+    @State private var hoveredID: LeaderboardRow.ID?
+    @State private var flashID: LeaderboardRow.ID?
 
     var body: some View {
         VStack(alignment: .leading) {
@@ -10,30 +12,85 @@ struct LeaderboardView: View {
                 TableColumn("Rank") { row in
                     Text(rank(for: row))
                         .monospacedDigit()
+                        .hoverableTableRow(
+                            id: row.id,
+                            hoveredID: $hoveredID,
+                            flashID: $flashID,
+                            onDoubleClick: { goToStats(for: row) }
+                        )
                 }.width(40)
+
                 TableColumn("Name") { row in
                     HStack {
                         statusDot(for: row.name)
                         Text(row.name)
                     }
+                    .hoverableTableRow(
+                        id: row.id,
+                        hoveredID: $hoveredID,
+                        flashID: $flashID,
+                        onDoubleClick: { goToStats(for: row) }
+                    )
                 }
+
                 TableColumn("MP") { row in
                     Text("\(row.matchesPlayed)").monospacedDigit()
+                        .hoverableTableRow(
+                            id: row.id,
+                            hoveredID: $hoveredID,
+                            flashID: $flashID,
+                            onDoubleClick: { goToStats(for: row) }
+                        )
                 }.width(40)
+
                 TableColumn("Points") { row in
                     Text("\(row.points)").monospacedDigit()
+                        .hoverableTableRow(
+                            id: row.id,
+                            hoveredID: $hoveredID,
+                            flashID: $flashID,
+                            onDoubleClick: { goToStats(for: row) }
+                        )
                 }.width(60)
+
                 TableColumn("Score ±") { row in
                     Text("\(row.scoreDifferential)").monospacedDigit()
+                        .hoverableTableRow(
+                            id: row.id,
+                            hoveredID: $hoveredID,
+                            flashID: $flashID,
+                            onDoubleClick: { goToStats(for: row) }
+                        )
                 }.width(60)
+
                 TableColumn("Pen") { row in
                     Text("\(row.penalties)").monospacedDigit()
+                        .hoverableTableRow(
+                            id: row.id,
+                            hoveredID: $hoveredID,
+                            flashID: $flashID,
+                            onDoubleClick: { goToStats(for: row) }
+                        )
                 }.width(40)
+
                 TableColumn("Elo") { row in
                     Text(NSNumber(value: row.elo), formatter: eloFormatter).monospacedDigit()
+                        .hoverableTableRow(
+                            id: row.id,
+                            hoveredID: $hoveredID,
+                            flashID: $flashID,
+                            onDoubleClick: { goToStats(for: row) }
+                        )
                 }.width(80)
             }
             .frame(minHeight: 260)
+        }
+    }
+
+    private func goToStats(for row: LeaderboardRow) {
+        DispatchQueue.main.async {
+            store.selectedFencerName = row.name
+            store.selectedTab = .stats
         }
     }
 

@@ -21,10 +21,22 @@ struct FencerStatsView: View {
                 .focusable(true)
                 .focused($pickerFocused)
                 .onAppear {
-                    if selectedName.isEmpty, let first = store.fencers.first?.name {
-                        selectedName = first
-                    }
+                    syncFromStore()
                     pickerFocused = true
+                }
+                .onChange(of: store.fencers) { _, _ in
+                    // Keep selection valid
+                    if !store.fencers.contains(where: { $0.name == selectedName }),
+                       let first = store.fencers.first?.name {
+                        selectedName = first
+                        store.selectedFencerName = first
+                    }
+                }
+                .onChange(of: selectedName) { _, newValue in
+                    store.selectedFencerName = newValue
+                }
+                .onChange(of: store.selectedFencerName) { _, _ in
+                    syncFromStore()
                 }
                 .onMoveCommand { direction in
                     guard !store.fencers.isEmpty else { return }
@@ -32,9 +44,13 @@ struct FencerStatsView: View {
                     guard let idx = names.firstIndex(of: selectedName) else { return }
                     switch direction {
                     case .down:
-                        selectedName = names[min(idx + 1, names.count - 1)]
+                        let new = names[min(idx + 1, names.count - 1)]
+                        selectedName = new
+                        store.selectedFencerName = new
                     case .up:
-                        selectedName = names[max(idx - 1, 0)]
+                        let new = names[max(idx - 1, 0)]
+                        selectedName = new
+                        store.selectedFencerName = new
                     default:
                         break
                     }
@@ -46,6 +62,8 @@ struct FencerStatsView: View {
                     Button("Export CSV") {
                         exportPresented = true
                     }
+                    .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
+                                                      hoverColor: .blue))
                     .fileExporter(
                         isPresented: $exportPresented,
                         document: DataDocument(data: CSVExporter.matchesCSV(matchesForSelected)),
@@ -80,11 +98,14 @@ struct FencerStatsView: View {
             }
         }
         .padding(.horizontal)
-        .onChange(of: store.fencers) { _, _ in
-            if !store.fencers.contains(where: { $0.name == selectedName }),
-               let first = store.fencers.first?.name {
-                selectedName = first
-            }
+    }
+
+    private func syncFromStore() {
+        if let target = store.selectedFencerName, target != selectedName {
+            selectedName = target
+        } else if selectedName.isEmpty, let first = store.fencers.first?.name {
+            selectedName = first
+            store.selectedFencerName = first
         }
     }
 

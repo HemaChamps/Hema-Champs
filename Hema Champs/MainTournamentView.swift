@@ -1,12 +1,10 @@
 import SwiftUI
 import UniformTypeIdentifiers
-#if os(macOS)
-import AppKit
-#endif
 
 struct MainTournamentView: View {
     @EnvironmentObject var store: TournamentStore
     @State private var exportPresented = false
+    @State private var confirmDeletePresented = false
 
     private var tournamentTitle: String {
         guard let path = store.dbPath else { return "Tournament" }
@@ -29,34 +27,52 @@ struct MainTournamentView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tournamentTitle).font(.title).bold()
-                    if let path = store.dbPath {
-                        HStack(spacing: 8) {
-                            Text(path)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            #if os(macOS)
-                            Button("Reveal in Finder") {
-                                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
-                            }
-                            .buttonStyle(.link)
-                            #endif
-                        }
-                    }
                 }
 
                 Spacer()
 
+                // Export CSV of leaderboard
                 Button("Export CSV") {
                     exportPresented = true
                 }
+                .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
+                                                  hoverColor: .blue))
                 .fileExporter(
                     isPresented: $exportPresented,
                     document: DataDocument(data: store.exportCSV()),
                     contentType: .commaSeparatedText,
                     defaultFilename: "leaderboard.csv"
                 ) { _ in }
+
+                // Export the DB file itself
+                #if os(macOS)
+                Button("Export DB") {
+                    Task { await store.exportCurrentDB() }
+                }
+                .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
+                                                  hoverColor: .blue))
+                #endif
+
+                // Delete the current tournament DB
+                Button(role: .destructive) {
+                    confirmDeletePresented = true
+                } label: {
+                    Text("Delete Tournament…")
+                }
+                .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.30, green: 0.10, blue: 0.10),
+                                                  hoverColor: .red))
+                .confirmationDialog(
+                    "Delete current tournament?",
+                    isPresented: $confirmDeletePresented,
+                    titleVisibility: .visible
+                ) {
+                    Button("Delete", role: .destructive) {
+                        Task { await store.deleteCurrentTournament() }
+                    }
+                    Button("Cancel", role: .cancel) { }
+                } message: {
+                    Text("This will permanently delete the database file and return to the startup screen.")
+                }
             }
             .padding()
 
@@ -97,4 +113,3 @@ struct DataDocument: FileDocument {
         FileWrapper(regularFileWithContents: data)
     }
 }
-

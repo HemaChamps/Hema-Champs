@@ -5,6 +5,7 @@ struct StartupView: View {
     @EnvironmentObject var store: TournamentStore
     @State private var newName: String = ""
     @State private var importPresented = false
+    @State private var confirmDeleteURL: URL?
 
     private let dbUTType = UTType(filenameExtension: "db") ?? .data
 
@@ -30,11 +31,11 @@ struct StartupView: View {
                     switch result {
                     case .success(let urls):
                         guard let url = urls.first else { return }
-                        // Access security-scoped URL if needed
                         let needsAccess = url.startAccessingSecurityScopedResource()
                         defer { if needsAccess { url.stopAccessingSecurityScopedResource() } }
                         do {
                             let dest = try FileService.shared.importDB(from: url)
+                            store.notifyFileListChanged()
                             Task { await store.loadDatabase(at: dest.path) }
                         } catch {
                             store.alertMessage = "Import failed: \(error.localizedDescription)"
@@ -51,15 +52,58 @@ struct StartupView: View {
                 .font(.headline)
 
             List(store.availableDBs, id: \.self) { url in
-                HStack {
-                    Text(url.lastPathComponent)
-                    Spacer()
-                    Button("Open") {
-                        Task { await store.loadDatabase(at: url.path) }
+                HoverFlashRow(
+                    onDoubleClick: { Task { await store.loadDatabase(at: url.path) } },
+                    content: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(url.lastPathComponent)
+                            if let name = FileService.shared.parseTournamentName(from: url) {
+                                Text(name).font(.footnote).foregroundStyle(.secondary)
+                            }
+                        }
+                    },
+                    trailing: {
+                        Button("Open") {
+                            Task { await store.loadDatabase(at: url.path) }
+                        }
+                        .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.40),
+                                                          hoverColor: .blue))
+
+                        Button("Delete") {
+                            confirmDeleteURL = url
+                        }
+                        .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.40, green: 0.10, blue: 0.10),
+                                                          hoverColor: .red))
                     }
-                }
+                )
             }
             .frame(minHeight: 200)
+            .confirmationDialog(
+                "Delete selected tournament?",
+                isPresented: Binding(
+                    get: { confirmDeleteURL != nil },
+                    set: { if !$0 { confirmDeleteURL = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button("Delete", role: .destructive) {
+                    if let url = confirmDeleteURL {
+                        Task {
+                            await store.deleteTournament(at: url)
+                            confirmDeleteURL = nil
+                        }
+                    }
+                }
+                Button("Cancel", role: .cancel) {
+                    confirmDeleteURL = nil
+                }
+            } message: {
+                if let url = confirmDeleteURL {
+                    Text("This will permanently delete \(url.lastPathComponent).")
+                } else {
+                    Text("This will permanently delete the selected tournament.")
+                }
+            }
 
             if let msg = store.alertMessage {
                 Text(msg).foregroundStyle(.red)

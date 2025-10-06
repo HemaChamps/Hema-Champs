@@ -12,6 +12,8 @@ struct MatchHistoryView: View {
                 Button("Export CSV") {
                     exportPresented = true
                 }
+                .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
+                                                  hoverColor: .blue))
                 .fileExporter(
                     isPresented: $exportPresented,
                     document: DataDocument(data: CSVExporter.matchesCSV(store.matches)),

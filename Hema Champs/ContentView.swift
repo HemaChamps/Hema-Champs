@@ -17,15 +17,18 @@ struct ContentView: View {
             } else if !store.registrationClosed {
                 RegistrationView()
             } else {
-                TabView {
+                TabView(selection: $store.selectedTab) {
                     MainTournamentView()
                         .tabItem { Text("Board") }
+                        .tag(TournamentStore.Tab.board)
 
                     MatchHistoryView()
                         .tabItem { Text("History") }
+                        .tag(TournamentStore.Tab.history)
 
                     FencerStatsView()
                         .tabItem { Text("Stats") }
+                        .tag(TournamentStore.Tab.stats)
                 }
             }
         }
