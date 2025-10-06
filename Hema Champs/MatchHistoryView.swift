@@ -5,6 +5,13 @@ struct MatchHistoryView: View {
     @EnvironmentObject var store: TournamentStore
     @State private var exportPresented = false
 
+    // Row hover/flash state
+    @State private var hoveredID: MatchRecord.ID?
+    @State private var flashID: MatchRecord.ID?
+
+    // Defer navigation to avoid publishing during a render pass
+    @State private var pendingGoToName: String?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
@@ -26,16 +33,83 @@ struct MatchHistoryView: View {
                 Text("No matches recorded yet.").foregroundStyle(.secondary)
             } else {
                 Table(store.matches) {
-                    TableColumn("Fencer A") { m in Text(m.fencerA) }
-                    TableColumn("Score A") { m in Text("\(m.scoreA)") }.width(60)
-                    TableColumn("Pen A") { m in Text("\(m.penaltiesA)") }.width(60)
-                    TableColumn("Fencer B") { m in Text(m.fencerB) }
-                    TableColumn("Score B") { m in Text("\(m.scoreB)") }.width(60)
-                    TableColumn("Pen B") { m in Text("\(m.penaltiesB)") }.width(60)
+                    TableColumn("Fencer A") { m in
+                        Text(m.fencerA)
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { goToStats(for: m.fencerA) }
+                            )
+                    }
+                    TableColumn("Score A") { m in
+                        Text("\(m.scoreA)")
+                            .monospacedDigit()
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { goToStats(for: m.fencerA) } // default to left fencer
+                            )
+                    }.width(60)
+                    TableColumn("Pen A") { m in
+                        Text("\(m.penaltiesA)")
+                            .monospacedDigit()
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { goToStats(for: m.fencerA) } // default to left fencer
+                            )
+                    }.width(60)
+                    TableColumn("Fencer B") { m in
+                        Text(m.fencerB)
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { goToStats(for: m.fencerB) }
+                            )
+                    }
+                    TableColumn("Score B") { m in
+                        Text("\(m.scoreB)")
+                            .monospacedDigit()
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { goToStats(for: m.fencerB) } // default to right fencer
+                            )
+                    }.width(60)
+                    TableColumn("Pen B") { m in
+                        Text("\(m.penaltiesB)")
+                            .monospacedDigit()
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { goToStats(for: m.fencerB) } // default to right fencer
+                            )
+                    }.width(60)
                 }
                 .frame(minHeight: 260)
             }
         }
         .padding(.horizontal)
+        // Mirror the intent to the store, deferred to the next run loop.
+        .onChange(of: pendingGoToName) { _, newValue in
+            guard let name = newValue else { return }
+            Task { @MainActor in
+                store.selectedFencerName = name
+                store.selectedTab = .stats
+                pendingGoToName = nil
+            }
+        }
+    }
+
+    // Only set local state from row interactions
+    private func goToStats(for name: String) {
+        pendingGoToName = name
     }
 }
+

@@ -12,6 +12,10 @@ struct FencerStatsView: View {
     // Track visibility to avoid publishing during tab transitions
     @State private var isVisible = false
 
+    // Row hover/flash state for the matches table
+    @State private var hoveredMatchID: MatchRecord.ID?
+    @State private var flashMatchID: MatchRecord.ID?
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
@@ -110,10 +114,45 @@ struct FencerStatsView: View {
                 Text("No matches for this fencer yet.").foregroundStyle(.secondary)
             } else {
                 Table(matchesForSelected) {
-                    TableColumn("Opponent") { m in Text(opponentName(in: m)) }
-                    TableColumn("Result") { m in Text(resultText(for: m)) }.width(80)
-                    TableColumn("Score") { m in Text(scoreText(for: m)) }.width(80)
-                    TableColumn("Penalties") { m in Text(penaltyText(for: m)) }.width(100)
+                    TableColumn("Opponent") { m in
+                        Text(opponentName(in: m))
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredMatchID,
+                                flashID: $flashMatchID,
+                                onDoubleClick: { selectOpponent(in: m) }
+                            )
+                    }
+                    TableColumn("Result") { m in
+                        Text(resultText(for: m))
+                            .monospacedDigit()
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredMatchID,
+                                flashID: $flashMatchID,
+                                onDoubleClick: { selectOpponent(in: m) }
+                            )
+                    }.width(80)
+                    TableColumn("Score") { m in
+                        Text(scoreText(for: m))
+                            .monospacedDigit()
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredMatchID,
+                                flashID: $flashMatchID,
+                                onDoubleClick: { selectOpponent(in: m) }
+                            )
+                    }.width(80)
+                    TableColumn("Penalties") { m in
+                        Text(penaltyText(for: m))
+                            .monospacedDigit()
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredMatchID,
+                                flashID: $flashMatchID,
+                                onDoubleClick: { selectOpponent(in: m) }
+                            )
+                    }.width(100)
                 }
                 .frame(minHeight: 260)
             }
@@ -184,4 +223,13 @@ struct FencerStatsView: View {
         let p = m.fencerA == sel ? m.penaltiesA : m.penaltiesB
         return "\(p)"
     }
+
+    // Double-click handler: switch to the opponent
+    private func selectOpponent(in m: MatchRecord) {
+        let opponent = opponentName(in: m)
+        guard !opponent.isEmpty else { return }
+        // Update local state; the existing .onChange(of: selectedName) will mirror to store with deferral.
+        selectedName = opponent
+    }
 }
+
