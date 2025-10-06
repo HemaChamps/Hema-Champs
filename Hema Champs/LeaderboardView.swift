@@ -5,6 +5,9 @@ struct LeaderboardView: View {
     @State private var hoveredID: LeaderboardRow.ID?
     @State private var flashID: LeaderboardRow.ID?
 
+    // Local intent routed via state to avoid publishing during a render pass
+    @State private var pendingGoToName: String?
+
     var body: some View {
         VStack(alignment: .leading) {
             Text("Leaderboard").font(.headline)
@@ -85,13 +88,21 @@ struct LeaderboardView: View {
             }
             .frame(minHeight: 260)
         }
+        // Mirror the intent to the store, deferred to the next run loop.
+        .onChange(of: pendingGoToName) { _, newValue in
+            guard let name = newValue else { return }
+            Task { @MainActor in
+                store.selectedFencerName = name
+                store.selectedTab = .stats
+                // Clear the pending value to avoid repeated triggers
+                pendingGoToName = nil
+            }
+        }
     }
 
+    // Only set local state from row interactions
     private func goToStats(for row: LeaderboardRow) {
-        DispatchQueue.main.async {
-            store.selectedFencerName = row.name
-            store.selectedTab = .stats
-        }
+        pendingGoToName = row.name
     }
 
     private func statusDot(for name: String) -> some View {

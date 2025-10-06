@@ -248,8 +248,10 @@ final class TournamentStore: ObservableObject {
     }
 
     func notifyFileListChanged() {
-        // Force views depending on availableDBs to refresh
-        objectWillChange.send()
+        // Defer the manual publish to avoid re-entrant publishes during view updates.
+        Task { @MainActor in
+            self.objectWillChange.send()
+        }
     }
 
     // MARK: - Delete / Reset
