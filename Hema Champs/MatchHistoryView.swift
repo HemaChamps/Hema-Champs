@@ -16,7 +16,7 @@ struct MatchHistoryView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Spacer()
-                Button("Export CSV") {
+                Button("📝 Export Results 📝") {
                     exportPresented = true
                 }
                 .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),

@@ -17,7 +17,7 @@ struct SuggestionsView: View {
                             .foregroundStyle(.secondary)
                         coloredName(pair.1)
                         Spacer()
-                        Button("Start Match") {
+                        Button("⚔️ Start Match ⚔️") {
                             store.startMatch(a: pair.0.name, b: pair.1.name)
                         }
                         .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.20, green: 0.20, blue: 0.20),
@@ -34,7 +34,7 @@ struct SuggestionsView: View {
         let diff = maxMP - f.matchesPlayed
         let color: Color
         if diff >= 2 {
-            color = .blue
+            color = .teal
         } else if diff == 1 {
             color = .green
         } else {

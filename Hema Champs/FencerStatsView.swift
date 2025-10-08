@@ -84,7 +84,7 @@ struct FencerStatsView: View {
                 Spacer()
 
                 if selectedFencer != nil {
-                    Button("Export CSV") {
+                    Button("📝 Export Results 📝") {
                         exportPresented = true
                     }
                     .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),

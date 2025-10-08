@@ -12,7 +12,7 @@ struct LeaderboardView: View {
         VStack(alignment: .leading) {
             Text("Leaderboard").font(.headline)
             Table(store.leaderboard) {
-                TableColumn("Rank") { row in
+                TableColumn("🏅") { row in
                     Text(rank(for: row))
                         .monospacedDigit()
                         .hoverableTableRow(
@@ -21,9 +21,9 @@ struct LeaderboardView: View {
                             flashID: $flashID,
                             onDoubleClick: { goToStats(for: row) }
                         )
-                }.width(40)
+                }.width(30)
 
-                TableColumn("Name") { row in
+                TableColumn("🤺") { row in
                     HStack {
                         statusDot(for: row.name)
                         Text(row.name)
@@ -36,7 +36,7 @@ struct LeaderboardView: View {
                     )
                 }
 
-                TableColumn("MP") { row in
+                TableColumn("⚔️") { row in
                     Text("\(row.matchesPlayed)").monospacedDigit()
                         .hoverableTableRow(
                             id: row.id,
@@ -44,9 +44,9 @@ struct LeaderboardView: View {
                             flashID: $flashID,
                             onDoubleClick: { goToStats(for: row) }
                         )
-                }.width(40)
+                }.width(30)
 
-                TableColumn("Points") { row in
+                TableColumn("🏆") { row in
                     Text("\(row.points)").monospacedDigit()
                         .hoverableTableRow(
                             id: row.id,
@@ -54,9 +54,9 @@ struct LeaderboardView: View {
                             flashID: $flashID,
                             onDoubleClick: { goToStats(for: row) }
                         )
-                }.width(60)
+                }.width(30)
 
-                TableColumn("Score ±") { row in
+                TableColumn("⚖️") { row in
                     Text("\(row.scoreDifferential)").monospacedDigit()
                         .hoverableTableRow(
                             id: row.id,
@@ -64,9 +64,9 @@ struct LeaderboardView: View {
                             flashID: $flashID,
                             onDoubleClick: { goToStats(for: row) }
                         )
-                }.width(60)
+                }.width(30)
 
-                TableColumn("Pen") { row in
+                TableColumn("⚠️") { row in
                     Text("\(row.penalties)").monospacedDigit()
                         .hoverableTableRow(
                             id: row.id,
@@ -74,9 +74,9 @@ struct LeaderboardView: View {
                             flashID: $flashID,
                             onDoubleClick: { goToStats(for: row) }
                         )
-                }.width(40)
+                }.width(30)
 
-                TableColumn("Elo") { row in
+                TableColumn("🪜") { row in
                     Text(NSNumber(value: row.elo), formatter: eloFormatter).monospacedDigit()
                         .hoverableTableRow(
                             id: row.id,
@@ -84,9 +84,9 @@ struct LeaderboardView: View {
                             flashID: $flashID,
                             onDoubleClick: { goToStats(for: row) }
                         )
-                }.width(80)
+                }.width(60)
             }
-            .frame(minHeight: 260)
+            .frame(minHeight: 360)
         }
         // Mirror the intent to the store, deferred to the next run loop.
         .onChange(of: pendingGoToName) { _, newValue in

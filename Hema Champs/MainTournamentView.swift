@@ -32,7 +32,7 @@ struct MainTournamentView: View {
                 Spacer()
 
                 // Export CSV of leaderboard
-                Button("Export CSV") {
+                Button("📝 Export Results 📝") {
                     exportPresented = true
                 }
                 .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
@@ -46,7 +46,7 @@ struct MainTournamentView: View {
 
                 // Export the DB file itself
                 #if os(macOS)
-                Button("Export DB") {
+                Button("📤 Export Tournament 📤") {
                     Task { await store.exportCurrentDB() }
                 }
                 .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
@@ -57,7 +57,7 @@ struct MainTournamentView: View {
                 Button(role: .destructive) {
                     confirmDeletePresented = true
                 } label: {
-                    Text("Delete Tournament…")
+                    Text("🪦 Delete Tournament… 🪦")
                 }
                 .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.30, green: 0.10, blue: 0.10),
                                                   hoverColor: .red))
@@ -80,14 +80,14 @@ struct MainTournamentView: View {
 
             HStack(alignment: .top, spacing: 16) {
                 LeaderboardView()
-                    .frame(minWidth: 360)
+                    .frame(minWidth: 300)
                 VStack(spacing: 16) {
                     SuggestionsView()
                     OngoingMatchesView()
                     Spacer(minLength: 0) // Push notifications to the bottom
                     NotificationsView()
                 }
-                .frame(maxWidth: .infinity)
+                .frame(minWidth: 500, maxWidth: .infinity)
             }
             .padding()
         }

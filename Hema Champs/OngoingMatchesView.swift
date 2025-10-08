@@ -11,32 +11,52 @@ struct OngoingMatchesView: View {
             } else {
                 ForEach(store.ongoing) { m in
                     HStack(spacing: 8) {
-                        Text("\(m.a) vs \(m.b)")
+                        VStack(spacing: 8) {
+                            HStack(spacing: 8) {
+                                Text("Score 🏆")
+                                TextField("0", text: binding(for: m, keyPath: \.scoreA))
+                                    .frame(width: 30)
+                                    .textFieldStyle(.roundedBorder)
+                            }
+                            HStack(spacing: 8) {
+                                Text("Cards ⚠️")
+                                TextField("0", text: binding(for: m, keyPath: \.penaltiesA))
+                                    .frame(width: 30)
+                                    .textFieldStyle(.roundedBorder)
+                            }
+                        }
                         Spacer()
-                        TextField("Score A", text: binding(for: m, keyPath: \.scoreA))
-                            .frame(width: 60)
-                            .textFieldStyle(.roundedBorder)
-                        TextField("Score B", text: binding(for: m, keyPath: \.scoreB))
-                            .frame(width: 60)
-                            .textFieldStyle(.roundedBorder)
-                        Text("Pen A:")
-                        TextField("0", text: binding(for: m, keyPath: \.penaltiesA))
-                            .frame(width: 50)
-                            .textFieldStyle(.roundedBorder)
-                        Text("Pen B:")
-                        TextField("0", text: binding(for: m, keyPath: \.penaltiesB))
-                            .frame(width: 50)
-                            .textFieldStyle(.roundedBorder)
-                        Button("Conclude") {
-                            Task { await store.concludeMatch(m) }
+                        Text("\(m.a)").foregroundStyle(.blue).fontWeight(.bold)
+                        Text(" vs ").foregroundStyle(.secondary)
+                        Text("\(m.b)").foregroundStyle(.red).fontWeight(.bold)
+                        Spacer()
+                        VStack(spacing: 8) {
+                            HStack(spacing: 8) {
+                                Text("Score 🏆")
+                                TextField("0", text: binding(for: m, keyPath: \.scoreB))
+                                    .frame(width: 30)
+                                    .textFieldStyle(.roundedBorder)
+                            }
+                            HStack(spacing: 8) {
+                                Text("Cards ⚠️")
+                                TextField("0", text: binding(for: m, keyPath: \.penaltiesB))
+                                    .frame(width: 30)
+                                    .textFieldStyle(.roundedBorder)
+                            }
                         }
-                        .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
-                                                          hoverColor: .blue))
-                        Button("Cancel") {
-                            store.cancelOngoing(m.id)
+                        Spacer()
+                        VStack(spacing: 8) {
+                            Button("🏆 Conclude 🏆") {
+                                Task { await store.concludeMatch(m) }
+                            }
+                            .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.30),
+                                                              hoverColor: .blue))
+                            Button("🗑️ Cancel 🗑️") {
+                                store.cancelOngoing(m.id)
+                            }
+                            .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.30, green: 0.10, blue: 0.10),
+                                                              hoverColor: .red))
                         }
-                        .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.30, green: 0.10, blue: 0.10),
-                                                          hoverColor: .red))
                     }
                 }
             }
