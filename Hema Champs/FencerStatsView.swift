@@ -4,28 +4,22 @@ import UniformTypeIdentifiers
 struct FencerStatsView: View {
     @EnvironmentObject var store: TournamentStore
 
-    // Make selection optional so we never bind an invalid value to the Picker
-    @State private var selectedName: String? = nil
+    @State private var selectedName: String = ""
     @State private var exportPresented = false
     @FocusState private var pickerFocused: Bool
-
-    // Track visibility to avoid publishing during tab transitions
     @State private var isVisible = false
-
-    // Row hover/flash state for the matches table
     @State private var hoveredMatchID: MatchRecord.ID?
     @State private var flashMatchID: MatchRecord.ID?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                // Picker with keyboard navigation (arrow up/down)
-                if !store.fencers.isEmpty {
+                if store.fencers.isEmpty {
+                    Text("No fencers").foregroundStyle(.secondary)
+                } else if isSelectionValid {
                     Picker("Fencer", selection: $selectedName) {
-                        // Optional placeholder to avoid invalid selection warnings
-                        Text("Select…").tag(String?.none)
                         ForEach(store.fencers.map(\.name), id: \.self) { name in
-                            Text(name).tag(String?(name))
+                            Text(name).tag(name)
                         }
                     }
                     .pickerStyle(.menu)
@@ -34,25 +28,19 @@ struct FencerStatsView: View {
                     .focused($pickerFocused)
                     .onAppear {
                         isVisible = true
-                        syncFromStore()
+                        initializeSelectionIfNeeded()
                         pickerFocused = true
                     }
-                    .onDisappear {
-                        isVisible = false
-                    }
+                    .onDisappear { isVisible = false }
                     .onChange(of: store.fencers) { _, _ in
-                        // Keep selection valid locally; do not write to the store here.
-                        if let sel = selectedName,
-                           !store.fencers.contains(where: { $0.name == sel }) {
-                            selectedName = store.fencers.first?.name
-                        } else if selectedName == nil {
-                            selectedName = store.fencers.first?.name
+                        // Keep local selection valid; do not publish to store here
+                        if !isSelectionValid {
+                            initializeSelectionIfNeeded()
                         }
                     }
                     .onChange(of: selectedName) { _, newValue in
-                        // Mirror local selection back to the store only when visible,
-                        // deferred to the next run loop to avoid publishing during view updates.
-                        guard isVisible, let newValue else { return }
+                        // Mirror local selection back to the store only when visible
+                        guard isVisible, !newValue.isEmpty else { return }
                         if store.selectedFencerName != newValue {
                             Task { @MainActor in
                                 store.selectedFencerName = newValue
@@ -60,25 +48,24 @@ struct FencerStatsView: View {
                         }
                     }
                     .onChange(of: store.selectedFencerName) { _, _ in
-                        // If someone else changes the store's selection, update local state only.
-                        syncFromStore()
+                        // Adopt external selection, but avoid mutating during render passes
+                        Task { @MainActor in
+                            syncFromStore()
+                        }
                     }
                     .onMoveCommand { direction in
-                        guard !store.fencers.isEmpty else { return }
                         let names = store.fencers.map(\.name)
-                        guard let sel = selectedName,
-                              let idx = names.firstIndex(of: sel) else { return }
+                        guard let idx = names.firstIndex(of: selectedName) else { return }
                         switch direction {
-                        case .down:
-                            selectedName = names[min(idx + 1, names.count - 1)]
-                        case .up:
-                            selectedName = names[max(idx - 1, 0)]
-                        default:
-                            break
+                        case .down: selectedName = names[min(idx + 1, names.count - 1)]
+                        case .up:   selectedName = names[max(idx - 1, 0)]
+                        default: break
                         }
                     }
                 } else {
-                    Text("No fencers").foregroundStyle(.secondary)
+                    // If we have fencers but no valid selection yet, show a lightweight placeholder.
+                    ProgressView().frame(width: 240)
+                        .task { initializeSelectionIfNeeded() }
                 }
 
                 Spacer()
@@ -93,7 +80,7 @@ struct FencerStatsView: View {
                         isPresented: $exportPresented,
                         document: DataDocument(data: CSVExporter.matchesCSV(matchesForSelected)),
                         contentType: .commaSeparatedText,
-                        defaultFilename: "\(selectedName ?? "fencer")_matches.csv"
+                        defaultFilename: "\(selectedName)_matches.csv"
                     ) { _ in }
                 }
             }
@@ -158,6 +145,35 @@ struct FencerStatsView: View {
             }
         }
         .padding(.horizontal)
+        // Initial sync when the entire view appears (outside of the Picker)
+        .onAppear {
+            initializeSelectionIfNeeded()
+        }
+    }
+
+    // MARK: - Selection management
+
+    private var isSelectionValid: Bool {
+        !selectedName.isEmpty && store.fencers.contains(where: { $0.name == selectedName })
+    }
+
+    private func initializeSelectionIfNeeded() {
+        // Prefer the store's selection if it's valid; otherwise pick the first fencer
+        guard !isSelectionValid else { return }
+        if let target = store.selectedFencerName,
+           store.fencers.contains(where: { $0.name == target }) {
+            selectedName = target
+        } else if let first = store.fencers.first?.name {
+            selectedName = first
+            // Optionally mirror to the store, but defer to avoid re-entrancy during view updates
+            Task { @MainActor in
+                if store.selectedFencerName != first {
+                    store.selectedFencerName = first
+                }
+            }
+        } else {
+            selectedName = ""
+        }
     }
 
     private func syncFromStore() {
@@ -166,10 +182,16 @@ struct FencerStatsView: View {
             if selectedName != target {
                 selectedName = target
             }
-        } else if selectedName == nil || !(store.fencers.contains { $0.name == selectedName }) {
-            selectedName = store.fencers.first?.name
+        } else if let first = store.fencers.first?.name {
+            if selectedName != first {
+                selectedName = first
+            }
+        } else {
+            selectedName = ""
         }
     }
+
+    // MARK: - UI helpers
 
     private func stat(_ title: String, _ value: String) -> some View {
         HStack {
@@ -179,19 +201,17 @@ struct FencerStatsView: View {
     }
 
     private var selectedFencer: Fencer? {
-        guard let sel = selectedName else { return nil }
-        return store.fencers.first(where: { $0.name == sel })
+        store.fencers.first(where: { $0.name == selectedName })
     }
 
     private var matchesForSelected: [MatchRecord] {
-        guard let sel = selectedName, !sel.isEmpty else { return [] }
-        return store.matches.filter { $0.fencerA == sel || $0.fencerB == sel }
+        guard isSelectionValid else { return [] }
+        return store.matches.filter { $0.fencerA == selectedName || $0.fencerB == selectedName }
     }
 
     private var pointsForSelected: Int {
         matchesForSelected.reduce(0) { acc, m in
-            guard let sel = selectedName else { return acc }
-            let aIsSel = m.fencerA == sel
+            let aIsSel = m.fencerA == selectedName
             if m.scoreA == m.scoreB { return acc + 1 }
             let didWin = aIsSel ? (m.scoreA > m.scoreB) : (m.scoreB > m.scoreA)
             return acc + (didWin ? 3 : 0)
@@ -199,37 +219,30 @@ struct FencerStatsView: View {
     }
 
     private func opponentName(in m: MatchRecord) -> String {
-        guard let sel = selectedName else { return "" }
-        return m.fencerA == sel ? m.fencerB : m.fencerA
+        m.fencerA == selectedName ? m.fencerB : m.fencerA
     }
 
     private func resultText(for m: MatchRecord) -> String {
-        guard let sel = selectedName else { return "-" }
         if m.scoreA == m.scoreB { return "D" }
-        let aIsSel = m.fencerA == sel
+        let aIsSel = m.fencerA == selectedName
         let didWin = aIsSel ? (m.scoreA > m.scoreB) : (m.scoreB > m.scoreA)
         return didWin ? "W" : "L"
     }
 
     private func scoreText(for m: MatchRecord) -> String {
-        guard let sel = selectedName else { return "-" }
-        let left = m.fencerA == sel ? m.scoreA : m.scoreB
-        let right = m.fencerA == sel ? m.scoreB : m.scoreA
+        let left = m.fencerA == selectedName ? m.scoreA : m.scoreB
+        let right = m.fencerA == selectedName ? m.scoreB : m.scoreA
         return "\(left)-\(right)"
     }
 
     private func penaltyText(for m: MatchRecord) -> String {
-        guard let sel = selectedName else { return "-" }
-        let p = m.fencerA == sel ? m.penaltiesA : m.penaltiesB
+        let p = m.fencerA == selectedName ? m.penaltiesA : m.penaltiesB
         return "\(p)"
     }
 
-    // Double-click handler: switch to the opponent
     private func selectOpponent(in m: MatchRecord) {
         let opponent = opponentName(in: m)
         guard !opponent.isEmpty else { return }
-        // Update local state; the existing .onChange(of: selectedName) will mirror to store with deferral.
         selectedName = opponent
     }
 }
-

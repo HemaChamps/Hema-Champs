@@ -99,6 +99,19 @@ final class TournamentStore: ObservableObject {
             fencers = try db.getFencers()
             matches = try db.getAllMatches()
             leaderboard = try db.leaderboard()
+
+            // Ensure a valid selected fencer whenever fencers are available.
+            if fencers.isEmpty {
+                if selectedFencerName != nil {
+                    selectedFencerName = nil
+                }
+            } else {
+                if let sel = selectedFencerName, fencers.contains(where: { $0.name == sel }) {
+                    // keep current
+                } else {
+                    selectedFencerName = fencers.first?.name
+                }
+            }
         } catch {
             alertMessage = "Refresh failed: \(error.localizedDescription)"
         }
