@@ -33,8 +33,8 @@ struct MatchHistoryView: View {
                 Text("No matches recorded yet.").foregroundStyle(.secondary)
             } else {
                 Table(store.matches) {
-                    TableColumn("Fencer A") { m in
-                        Text(m.fencerA)
+                    TableColumn("🤺") { m in
+                        Text(m.fencerA).foregroundStyle(.blue)
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
@@ -42,7 +42,7 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.fencerA) }
                             )
                     }
-                    TableColumn("Score A") { m in
+                    TableColumn("🏆") { m in
                         Text("\(m.scoreA)")
                             .monospacedDigit()
                             .hoverableTableRow(
@@ -52,7 +52,7 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.fencerA) } // default to left fencer
                             )
                     }.width(60)
-                    TableColumn("Pen A") { m in
+                    TableColumn("⚠️") { m in
                         Text("\(m.penaltiesA)")
                             .monospacedDigit()
                             .hoverableTableRow(
@@ -62,8 +62,8 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.fencerA) } // default to left fencer
                             )
                     }.width(60)
-                    TableColumn("Fencer B") { m in
-                        Text(m.fencerB)
+                    TableColumn("🤺") { m in
+                        Text(m.fencerB).foregroundStyle(.red)
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
@@ -71,7 +71,7 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.fencerB) }
                             )
                     }
-                    TableColumn("Score B") { m in
+                    TableColumn("🏆") { m in
                         Text("\(m.scoreB)")
                             .monospacedDigit()
                             .hoverableTableRow(
@@ -81,7 +81,7 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.fencerB) } // default to right fencer
                             )
                     }.width(60)
-                    TableColumn("Pen B") { m in
+                    TableColumn("⚠️") { m in
                         Text("\(m.penaltiesB)")
                             .monospacedDigit()
                             .hoverableTableRow(

@@ -23,7 +23,7 @@ enum CSVExporter {
 
     static func matchesCSV(_ matches: [MatchRecord]) -> Data {
         var lines: [String] = []
-        lines.append("Fencer A,Score A,Penalties A,Fencer B,Score B,Penalties B")
+        lines.append("Fencer Blue,Score Blue,Penalties Blue,Fencer Red,Score Red,Penalties Red")
         for m in matches {
             lines.append("\(escape(m.fencerA)),\(m.scoreA),\(m.penaltiesA),\(escape(m.fencerB)),\(m.scoreB),\(m.penaltiesB)")
         }

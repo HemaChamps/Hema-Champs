@@ -17,9 +17,9 @@ struct FencerStatsView: View {
                 if store.fencers.isEmpty {
                     Text("No fencers").foregroundStyle(.secondary)
                 } else if isSelectionValid {
-                    Picker("Fencer", selection: $selectedName) {
+                    Picker("🤺", selection: $selectedName) {
                         ForEach(store.fencers.map(\.name), id: \.self) { name in
-                            Text(name).tag(name)
+                            Text(name).foregroundStyle(.blue).tag(name)
                         }
                     }
                     .pickerStyle(.menu)
@@ -87,11 +87,11 @@ struct FencerStatsView: View {
 
             if let f = selectedFencer {
                 HStack(spacing: 16) {
-                    stat("Elo", eloFormatter.string(from: NSNumber(value: f.elo)) ?? "1.0")
-                    stat("Matches", "\(f.matchesPlayed)")
-                    stat("Points", "\(pointsForSelected)")
-                    stat("Score ±", "\(f.scoreDifferential)")
-                    stat("Penalties", "\(f.penalties)")
+                    stat("⚔️", "\(f.matchesPlayed)")
+                    stat("🏆", "\(pointsForSelected)")
+                    stat("⚖️", "\(f.scoreDifferential)")
+                    stat("⚠️", "\(f.penalties)")
+                    stat("🪜", eloFormatter.string(from: NSNumber(value: f.elo)) ?? "1.0")
                 }
             }
 
@@ -101,8 +101,8 @@ struct FencerStatsView: View {
                 Text("No matches for this fencer yet.").foregroundStyle(.secondary)
             } else {
                 Table(matchesForSelected) {
-                    TableColumn("Opponent") { m in
-                        Text(opponentName(in: m))
+                    TableColumn("🤺") { m in
+                        Text(opponentName(in: m)).foregroundStyle(.red)
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredMatchID,
@@ -110,7 +110,7 @@ struct FencerStatsView: View {
                                 onDoubleClick: { selectOpponent(in: m) }
                             )
                     }
-                    TableColumn("Result") { m in
+                    TableColumn("⚖️") { m in
                         Text(resultText(for: m))
                             .monospacedDigit()
                             .hoverableTableRow(
@@ -120,7 +120,7 @@ struct FencerStatsView: View {
                                 onDoubleClick: { selectOpponent(in: m) }
                             )
                     }.width(80)
-                    TableColumn("Score") { m in
+                    TableColumn("⚔️") { m in
                         Text(scoreText(for: m))
                             .monospacedDigit()
                             .hoverableTableRow(
@@ -130,7 +130,7 @@ struct FencerStatsView: View {
                                 onDoubleClick: { selectOpponent(in: m) }
                             )
                     }.width(80)
-                    TableColumn("Penalties") { m in
+                    TableColumn("⚠️") { m in
                         Text(penaltyText(for: m))
                             .monospacedDigit()
                             .hoverableTableRow(

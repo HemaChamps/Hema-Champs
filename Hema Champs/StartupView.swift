@@ -67,7 +67,7 @@ struct StartupView: View {
                         }
                     },
                     trailing: {
-                        Button("Open") {
+                        Button("🗃️ Open 🗃️") {
                             Task { await store.loadDatabase(at: url.path) }
                         }
                         .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.20, green: 0.20, blue: 0.20),
