@@ -91,6 +91,16 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.fencerB) } // default to right fencer
                             )
                     }.width(60)
+                    TableColumn("🚫") { m in
+                        Text(m.disqualifiedSide.label)
+                            .foregroundStyle(.secondary)
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { /* noop */ }
+                            )
+                    }.width(60)
                 }
                 .frame(minHeight: 260)
             }
@@ -112,4 +122,3 @@ struct MatchHistoryView: View {
         pendingGoToName = name
     }
 }
-

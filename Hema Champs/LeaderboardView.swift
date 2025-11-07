@@ -76,6 +76,16 @@ struct LeaderboardView: View {
                         )
                 }.width(30)
 
+                TableColumn("🚫") { row in
+                    Text("\(row.disqualifications)").monospacedDigit()
+                        .hoverableTableRow(
+                            id: row.id,
+                            hoveredID: $hoveredID,
+                            flashID: $flashID,
+                            onDoubleClick: { goToStats(for: row) }
+                        )
+                }.width(30)
+                
                 TableColumn("🪜") { row in
                     Text(NSNumber(value: row.elo), formatter: eloFormatter).monospacedDigit()
                         .hoverableTableRow(

@@ -1,5 +1,19 @@
 import Foundation
 
+public enum DisqualifiedSide: Int, Codable, Hashable {
+    case none = 0
+    case a = 1   // Blue / left
+    case b = 2   // Red / right
+
+    public var label: String {
+        switch self {
+        case .none: return ""
+        case .a: return "Blue"
+        case .b: return "Red"
+        }
+    }
+}
+
 struct Fencer: Identifiable, Hashable {
     var id: String { name }
     let name: String
@@ -8,18 +22,19 @@ struct Fencer: Identifiable, Hashable {
     var scoreFor: Int
     var scoreAgainst: Int
     var penalties: Int
-
+    var disqualificationCount: Int
     var scoreDifferential: Int { scoreFor - scoreAgainst }
 }
 
 struct MatchRecord: Identifiable, Hashable {
-    var id: String { "\(fencerA)|\(fencerB)" } // matches table is unique per pair
+    var id: String { "\(fencerA)|\(fencerB)" }
     let fencerA: String
     let fencerB: String
     let scoreA: Int
     let scoreB: Int
     let penaltiesA: Int
     let penaltiesB: Int
+    let disqualifiedSide: DisqualifiedSide
 }
 
 struct LeaderboardRow: Identifiable, Hashable {
@@ -30,6 +45,7 @@ struct LeaderboardRow: Identifiable, Hashable {
     let scoreDifferential: Int
     let penalties: Int
     let matchesPlayed: Int
+    let disqualifications: Int
 }
 
 struct Pair: Hashable {

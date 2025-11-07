@@ -202,7 +202,7 @@ final class TournamentStore: ObservableObject {
         }
         guard a != b else { return }
         guard !busyNames.contains(a), !busyNames.contains(b) else { return }
-        ongoing.append(OngoingMatch(a: a, b: b))
+        ongoing.append(OngoingMatch(id: UUID(), a: a, b: b, scoreA: "0", scoreB: "0", penaltiesA: "0", penaltiesB: "0"))
     }
 
     func concludeMatch(_ item: OngoingMatch) async {
@@ -222,6 +222,29 @@ final class TournamentStore: ObservableObject {
             await refresh()
         } catch {
             alertMessage = "Failed to record match: \(error.localizedDescription)"
+        }
+    }
+
+    enum DQSide { case a, b }
+
+    func concludeMatchWithDQ(_ item: OngoingMatch, dqSide: DQSide) async {
+        guard let db else { return }
+        guard let scoreA = Int(item.scoreA), let scoreB = Int(item.scoreB) else {
+            alertMessage = "Scores must be integers (signed)."
+            return
+        }
+        guard let penA = Int(item.penaltiesA), penA >= 0,
+              let penB = Int(item.penaltiesB), penB >= 0 else {
+            alertMessage = "Penalties must be unsigned integers."
+            return
+        }
+        do {
+            let side: TournamentDB.DQSide = (dqSide == .a) ? .a : .b
+            try db.recordMatchWithDQ(a: item.a, b: item.b, scoreA: scoreA, scoreB: scoreB, penaltiesA: penA, penaltiesB: penB, dqSide: side)
+            ongoing.removeAll { $0.id == item.id }
+            await refresh()
+        } catch {
+            alertMessage = "Failed to record DQ: \(error.localizedDescription)"
         }
     }
 

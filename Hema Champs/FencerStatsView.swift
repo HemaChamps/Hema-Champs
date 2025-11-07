@@ -91,6 +91,7 @@ struct FencerStatsView: View {
                     stat("🏆", "\(pointsForSelected)")
                     stat("⚖️", "\(f.scoreDifferential)")
                     stat("⚠️", "\(f.penalties)")
+                    stat("🚫", "\(f.disqualificationCount)")
                     stat("🪜", eloFormatter.string(from: NSNumber(value: f.elo)) ?? "1.0")
                 }
             }
@@ -140,6 +141,16 @@ struct FencerStatsView: View {
                                 onDoubleClick: { selectOpponent(in: m) }
                             )
                     }.width(100)
+                    TableColumn("🚫") { m in
+                        Text(dqLabel(for: m))
+                            .foregroundStyle(.secondary)
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredMatchID,
+                                flashID: $flashMatchID,
+                                onDoubleClick: { selectOpponent(in: m) }
+                            )
+                    }.width(60)
                 }
                 .frame(minHeight: 260)
             }
@@ -240,9 +251,23 @@ struct FencerStatsView: View {
         return "\(p)"
     }
 
+    private func dqLabel(for m: MatchRecord) -> String {
+        switch m.disqualifiedSide {
+        case .none:
+            return ""
+        case .a:
+            // If selected fencer is A, then “Self”; otherwise “Other”
+            return m.fencerA == selectedName ? "Self" : "Other"
+        case .b:
+            // If selected fencer is B, then “Self”; otherwise “Other”
+            return m.fencerB == selectedName ? "Self" : "Other"
+        }
+    }
+
     private func selectOpponent(in m: MatchRecord) {
         let opponent = opponentName(in: m)
         guard !opponent.isEmpty else { return }
         selectedName = opponent
     }
 }
+
