@@ -70,3 +70,53 @@ struct OngoingMatch: Identifiable, Hashable {
     var penaltiesA: String = "0"
     var penaltiesB: String = "0"
 }
+
+// MARK: - DQ-aware outcome helpers (centralized, no redefinitions)
+
+public enum MatchOutcome: Equatable {
+    case win
+    case loss
+    case draw
+
+    public var label: String {
+        switch self {
+        case .win: return "W"
+        case .loss: return "L"
+        case .draw: return "D"
+        }
+    }
+}
+
+extension MatchRecord {
+    // Winner name considering DQ at equal scores; nil for true draw
+    func winnerConsideringDQ() -> String? {
+        if scoreA > scoreB { return fencerA }
+        if scoreB > scoreA { return fencerB }
+        switch disqualifiedSide {
+        case .a: return fencerB
+        case .b: return fencerA
+        case .none: return nil
+        }
+    }
+
+    // Outcome from a given fencer’s perspective.
+    // If perspective is nil, this will return .draw when scores are equal and no DQ;
+    // for a decided match without a perspective, use winnerConsideringDQ() directly.
+    func outcome(perspective fencerName: String?) -> MatchOutcome {
+        if let winner = winnerConsideringDQ() {
+            if let name = fencerName {
+                return winner == name ? .win : .loss
+            } else {
+                // Non-perspective contexts should use winnerConsideringDQ if they need W/L.
+                return .draw
+            }
+        } else {
+            return .draw
+        }
+    }
+
+    // Convenience label for UI (W/L/D) from a perspective
+    func outcomeLabel(perspective fencerName: String?) -> String {
+        outcome(perspective: fencerName).label
+    }
+}

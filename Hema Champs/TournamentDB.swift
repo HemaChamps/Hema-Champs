@@ -174,7 +174,16 @@ final class TournamentDB {
         try incrementDQ(for: dqName)
 
         // Update Elo
-        try updateEloAfterMatch(a: a, b: b, scoreA: finalOrigA, scoreB: finalOrigB)
+        var eloA = finalOrigA
+        var eloB = finalOrigB
+        if eloA == eloB {
+            // Force a decisive Elo outcome on DQ
+            switch dqSide {
+            case .a: eloB = max(eloB, 1)
+            case .b: eloA = max(eloA, 1)
+            }
+        }
+        try updateEloAfterMatch(a: a, b: b, scoreA: eloA, scoreB: eloB)
     }
 
     private func incrementDQ(for name: String) throws {

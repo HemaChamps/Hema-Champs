@@ -62,6 +62,26 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.fencerA) } // default to left fencer
                             )
                     }.width(60)
+                    TableColumn("⚖️") { m in
+                        Text(m.outcomeLabel(perspective: m.fencerA))
+                            .monospacedDigit()
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { goToStats(for: m.fencerA) }
+                            )
+                    }.width(40)
+                    TableColumn("🚫") { m in
+                        Text(m.disqualifiedSide.label)
+                            .foregroundStyle(.secondary)
+                            .hoverableTableRow(
+                                id: m.id,
+                                hoveredID: $hoveredID,
+                                flashID: $flashID,
+                                onDoubleClick: { /* noop */ }
+                            )
+                    }.width(60)
                     TableColumn("🤺") { m in
                         Text(m.fencerB).foregroundStyle(.red)
                             .hoverableTableRow(
@@ -91,16 +111,16 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.fencerB) } // default to right fencer
                             )
                     }.width(60)
-                    TableColumn("🚫") { m in
-                        Text(m.disqualifiedSide.label)
-                            .foregroundStyle(.secondary)
+                    TableColumn("⚖️") { m in
+                        Text(m.outcomeLabel(perspective: m.fencerB))
+                            .monospacedDigit()
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { /* noop */ }
+                                onDoubleClick: { goToStats(for: m.fencerB) }
                             )
-                    }.width(60)
+                    }.width(40)
                 }
                 .frame(minHeight: 260)
             }

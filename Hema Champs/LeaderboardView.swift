@@ -124,12 +124,12 @@ struct LeaderboardView: View {
 
     private func rank(for row: LeaderboardRow) -> String {
         // Rank consistent with TournamentDB.leaderboard sorting:
-        // points desc, scoreDifferential desc, penalties asc, then name as stable fallback.
+        // points desc, scoreDifferential desc, disqualifications asc, penalties asc, then name.
         let rows = store.leaderboard
         var rank = 0
-        var lastKey: (Int, Int, Int)? = nil // (points, scoreDifferential, penalties)
+        var lastKey: (Int, Int, Int, Int)? = nil // (points, diff, dqs, penalties)
         for (idx, r) in rows.enumerated() {
-            let k = (r.points, r.scoreDifferential, r.penalties)
+            let k = (r.points, r.scoreDifferential, r.disqualifications, r.penalties)
             if lastKey == nil || k != lastKey! {
                 rank = idx + 1
                 lastKey = k

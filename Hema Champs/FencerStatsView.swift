@@ -222,10 +222,11 @@ struct FencerStatsView: View {
 
     private var pointsForSelected: Int {
         matchesForSelected.reduce(0) { acc, m in
-            let aIsSel = m.fencerA == selectedName
-            if m.scoreA == m.scoreB { return acc + 1 }
-            let didWin = aIsSel ? (m.scoreA > m.scoreB) : (m.scoreB > m.scoreA)
-            return acc + (didWin ? 3 : 0)
+            switch m.outcome(perspective: selectedName) {
+            case .win: return acc + 3
+            case .draw: return acc + 1
+            case .loss: return acc
+            }
         }
     }
 
@@ -234,10 +235,7 @@ struct FencerStatsView: View {
     }
 
     private func resultText(for m: MatchRecord) -> String {
-        if m.scoreA == m.scoreB { return "D" }
-        let aIsSel = m.fencerA == selectedName
-        let didWin = aIsSel ? (m.scoreA > m.scoreB) : (m.scoreB > m.scoreA)
-        return didWin ? "W" : "L"
+        m.outcomeLabel(perspective: selectedName)
     }
 
     private func scoreText(for m: MatchRecord) -> String {
@@ -270,4 +268,3 @@ struct FencerStatsView: View {
         selectedName = opponent
     }
 }
-

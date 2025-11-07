@@ -5,10 +5,10 @@ enum CSVExporter {
         var lines: [String] = []
         lines.append("Rank,Name,Elo,Points,Score Differential,Penalties,Matches Played,Disqualifications")
         var rank = 0
-        var lastKey: (Double, Int, Int, Int)? = nil
+        var lastKey: (Int, Int, Int, Int)? = nil // (points, diff, dqs, penalties)
 
         for (index, r) in rows.enumerated() {
-            let key = (r.elo, r.points, r.scoreDifferential, r.penalties)
+            let key = (r.points, r.scoreDifferential, r.disqualifications, r.penalties)
             if let lk = lastKey, lk == key {
                 // same rank as previous
             } else {
@@ -23,7 +23,7 @@ enum CSVExporter {
 
     static func matchesCSV(_ matches: [MatchRecord]) -> Data {
         var lines: [String] = []
-        lines.append("Fencer Blue,Score Blue,Penalties Blue,Fencer Red,Score Red,Penalties Red,Disqualifications")
+        lines.append("Fencer Blue,Score Blue,Penalties Blue,Fencer Red,Score Red,Penalties Red,Disqualified Side")
         for m in matches {
             lines.append("\(escape(m.fencerA)),\(m.scoreA),\(m.penaltiesA),\(escape(m.fencerB)),\(m.scoreB),\(m.penaltiesB),\(m.disqualifiedSide.label)")
         }
@@ -37,4 +37,3 @@ enum CSVExporter {
         return s
     }
 }
-
