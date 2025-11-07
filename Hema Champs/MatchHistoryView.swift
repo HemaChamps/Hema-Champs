@@ -49,7 +49,7 @@ struct MatchHistoryView: View {
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerA) } // default to left fencer
+                                onDoubleClick: { goToStats(for: m.fencerA) } // A is Blue/left
                             )
                     }.width(60)
                     TableColumn("⚠️") { m in
@@ -59,7 +59,7 @@ struct MatchHistoryView: View {
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerA) } // default to left fencer
+                                onDoubleClick: { goToStats(for: m.fencerA) } // A is Blue/left
                             )
                     }.width(60)
                     TableColumn("⚖️") { m in
@@ -81,7 +81,7 @@ struct MatchHistoryView: View {
                                 flashID: $flashID,
                                 onDoubleClick: { /* noop */ }
                             )
-                    }.width(60)
+                    }.width(80)
                     TableColumn("🤺") { m in
                         Text(m.fencerB).foregroundStyle(.red)
                             .hoverableTableRow(
@@ -98,7 +98,7 @@ struct MatchHistoryView: View {
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerB) } // default to right fencer
+                                onDoubleClick: { goToStats(for: m.fencerB) } // B is Red/right
                             )
                     }.width(60)
                     TableColumn("⚠️") { m in
@@ -108,7 +108,7 @@ struct MatchHistoryView: View {
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerB) } // default to right fencer
+                                onDoubleClick: { goToStats(for: m.fencerB) } // B is Red/right
                             )
                     }.width(60)
                     TableColumn("⚖️") { m in

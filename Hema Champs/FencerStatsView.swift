@@ -19,7 +19,7 @@ struct FencerStatsView: View {
                 } else if isSelectionValid {
                     Picker("🤺", selection: $selectedName) {
                         ForEach(store.fencers.map(\.name), id: \.self) { name in
-                            Text(name).foregroundStyle(.blue).tag(name)
+                            Text(name).tag(name)
                         }
                     }
                     .pickerStyle(.menu)
@@ -103,7 +103,7 @@ struct FencerStatsView: View {
             } else {
                 Table(matchesForSelected) {
                     TableColumn("🤺") { m in
-                        Text(opponentName(in: m)).foregroundStyle(.red)
+                        Text(opponentName(in: m)).foregroundStyle(opponentColor(in: m))
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredMatchID,
@@ -232,6 +232,10 @@ struct FencerStatsView: View {
 
     private func opponentName(in m: MatchRecord) -> String {
         m.fencerA == selectedName ? m.fencerB : m.fencerA
+    }
+    
+    private func opponentColor(in m: MatchRecord) -> Color {
+        m.fencerA == selectedName ? .red : .blue
     }
 
     private func resultText(for m: MatchRecord) -> String {
