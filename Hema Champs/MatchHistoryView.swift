@@ -34,42 +34,42 @@ struct MatchHistoryView: View {
             } else {
                 Table(store.matches) {
                     TableColumn("🤺") { m in
-                        Text(m.fencerA).foregroundStyle(.blue)
+                        Text(m.blue.fencer).foregroundStyle(.blue)
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerA) }
+                                onDoubleClick: { goToStats(for: m.blue.fencer) }
                             )
                     }
                     TableColumn("🏆") { m in
-                        Text("\(m.scoreA)")
+                        Text("\(m.blue.score)")
                             .monospacedDigit()
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerA) } // A is Blue/left
+                                onDoubleClick: { goToStats(for: m.blue.fencer) }
                             )
                     }.width(60)
                     TableColumn("⚠️") { m in
-                        Text("\(m.penaltiesA)")
+                        Text("\(m.blue.penalties)")
                             .monospacedDigit()
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerA) } // A is Blue/left
+                                onDoubleClick: { goToStats(for: m.blue.fencer) }
                             )
                     }.width(60)
                     TableColumn("⚖️") { m in
-                        Text(m.outcomeLabel(perspective: m.fencerA))
+                        Text(m.outcomeLabel(perspective: m.blue.fencer))
                             .monospacedDigit()
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerA) }
+                                onDoubleClick: { goToStats(for: m.blue.fencer) }
                             )
                     }.width(40)
                     TableColumn("🚫") { m in
@@ -83,42 +83,42 @@ struct MatchHistoryView: View {
                             )
                     }.width(80)
                     TableColumn("🤺") { m in
-                        Text(m.fencerB).foregroundStyle(.red)
+                        Text(m.red.fencer).foregroundStyle(.red)
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerB) }
+                                onDoubleClick: { goToStats(for: m.red.fencer) }
                             )
                     }
                     TableColumn("🏆") { m in
-                        Text("\(m.scoreB)")
+                        Text("\(m.red.score)")
                             .monospacedDigit()
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerB) } // B is Red/right
+                                onDoubleClick: { goToStats(for: m.red.fencer) }
                             )
                     }.width(60)
                     TableColumn("⚠️") { m in
-                        Text("\(m.penaltiesB)")
+                        Text("\(m.red.penalties)")
                             .monospacedDigit()
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerB) } // B is Red/right
+                                onDoubleClick: { goToStats(for: m.red.fencer) }
                             )
                     }.width(60)
                     TableColumn("⚖️") { m in
-                        Text(m.outcomeLabel(perspective: m.fencerB))
+                        Text(m.outcomeLabel(perspective: m.red.fencer))
                             .monospacedDigit()
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
                                 flashID: $flashID,
-                                onDoubleClick: { goToStats(for: m.fencerB) }
+                                onDoubleClick: { goToStats(for: m.red.fencer) }
                             )
                     }.width(40)
                 }

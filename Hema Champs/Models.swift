@@ -2,14 +2,14 @@ import Foundation
 
 public enum DisqualifiedSide: Int, Codable, Hashable {
     case none = 0
-    case a = 1   // Blue / left
-    case b = 2   // Red / right
+    case blue = 1   // Blue / left
+    case red = 2    // Red / right
 
     public var label: String {
         switch self {
         case .none: return ""
-        case .a: return "Blue"
-        case .b: return "Red"
+        case .blue: return "Blue"
+        case .red: return "Red"
         }
     }
 }
@@ -26,14 +26,20 @@ struct Fencer: Identifiable, Hashable {
     var scoreDifferential: Int { scoreFor - scoreAgainst }
 }
 
+// A single side’s outcome in a match.
+struct Result: Identifiable, Hashable {
+    var id: String { fencer }
+    let fencer: String
+    let score: Int
+    let penalties: Int
+}
+
 struct MatchRecord: Identifiable, Hashable {
-    var id: String { "\(fencerA)|\(fencerB)" }
-    let fencerA: String
-    let fencerB: String
-    let scoreA: Int
-    let scoreB: Int
-    let penaltiesA: Int
-    let penaltiesB: Int
+    // Blue vs Red by definition throughout the app.
+    var id: String { "\(blue.fencer)|\(red.fencer)" }
+
+    let blue: Result
+    let red: Result
     let disqualifiedSide: DisqualifiedSide
 }
 
@@ -63,12 +69,12 @@ struct Pair: Hashable {
 
 struct OngoingMatch: Identifiable, Hashable {
     var id: UUID = UUID()
-    let a: String
-    let b: String
-    var scoreA: String = ""
-    var scoreB: String = ""
-    var penaltiesA: String = "0"
-    var penaltiesB: String = "0"
+    let blueName: String    // Blue
+    let redName: String     // Red
+    var blueScore: String = ""
+    var redScore: String = ""
+    var bluePenalties: String = "0"
+    var redPenalties: String = "0"
 }
 
 // MARK: - DQ-aware outcome helpers (centralized, no redefinitions)
@@ -90,24 +96,21 @@ public enum MatchOutcome: Equatable {
 extension MatchRecord {
     // Winner name considering DQ at equal scores; nil for true draw
     func winnerConsideringDQ() -> String? {
-        if scoreA > scoreB { return fencerA }
-        if scoreB > scoreA { return fencerB }
+        if blue.score > red.score { return blue.fencer }
+        if red.score > blue.score { return red.fencer }
         switch disqualifiedSide {
-        case .a: return fencerB
-        case .b: return fencerA
+        case .blue: return red.fencer
+        case .red: return blue.fencer
         case .none: return nil
         }
     }
 
     // Outcome from a given fencer’s perspective.
-    // If perspective is nil, this will return .draw when scores are equal and no DQ;
-    // for a decided match without a perspective, use winnerConsideringDQ() directly.
     func outcome(perspective fencerName: String?) -> MatchOutcome {
         if let winner = winnerConsideringDQ() {
             if let name = fencerName {
                 return winner == name ? .win : .loss
             } else {
-                // Non-perspective contexts should use winnerConsideringDQ if they need W/L.
                 return .draw
             }
         } else {
@@ -115,7 +118,6 @@ extension MatchRecord {
         }
     }
 
-    // Convenience label for UI (W/L/D) from a perspective
     func outcomeLabel(perspective fencerName: String?) -> String {
         outcome(perspective: fencerName).label
     }

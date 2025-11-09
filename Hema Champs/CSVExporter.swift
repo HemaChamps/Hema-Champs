@@ -25,7 +25,7 @@ enum CSVExporter {
         var lines: [String] = []
         lines.append("Fencer Blue,Score Blue,Penalties Blue,Fencer Red,Score Red,Penalties Red,Disqualified Side")
         for m in matches {
-            lines.append("\(escape(m.fencerA)),\(m.scoreA),\(m.penaltiesA),\(escape(m.fencerB)),\(m.scoreB),\(m.penaltiesB),\(m.disqualifiedSide.label)")
+            lines.append("\(escape(m.blue.fencer)),\(m.blue.score),\(m.blue.penalties),\(escape(m.red.fencer)),\(m.red.score),\(m.red.penalties),\(m.disqualifiedSide.label)")
         }
         return Data(lines.joined(separator: "\n").utf8)
     }

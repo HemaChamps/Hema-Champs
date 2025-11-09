@@ -12,15 +12,16 @@ struct SuggestionsView: View {
             if store.suggestedPairs.isEmpty {
                 Text("No pairs available").foregroundStyle(.secondary)
             } else {
-                ForEach(Array(store.suggestedPairs.prefix(3)).indices, id: \.self) { idx in
-                    let pair = store.suggestedPairs[idx]
+                let pairs = Array(store.suggestedPairs.prefix(3))
+                ForEach(pairs.indices, id: \.self) { idx in
+                    let pair = pairs[idx]
                     // Stable key independent of ordering for tracking swap toggle
                     let key = suggestionKey(pair.0.name, pair.1.name)
                     let isSwapped = swappedKeys.contains(key)
 
                     // Determine left/right display according to swap state
-                    let left = isSwapped ? pair.1 : pair.0   // A (Blue)
-                    let right = isSwapped ? pair.0 : pair.1  // B (Red)
+                    let left = isSwapped ? pair.1 : pair.0   // Blue
+                    let right = isSwapped ? pair.0 : pair.1  // Red
 
                     ZStack {
                         // Centered pair content
@@ -48,8 +49,8 @@ struct SuggestionsView: View {
                         HStack {
                             Spacer()
                             Button("⚔️ Start Match ⚔️") {
-                                // Respect displayed order: A is Blue (left), B is Red (right)
-                                store.startMatch(a: left.name, b: right.name)
+                                // Respect displayed order: left is Blue, right is Red
+                                store.startMatch(blue: left.name, red: right.name)
                             }
                             .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.20, green: 0.20, blue: 0.20),
                                                               hoverColor: .gray))

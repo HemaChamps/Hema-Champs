@@ -42,11 +42,11 @@ final class TournamentStore: ObservableObject {
 
     // Computed helpers
     var busyNames: Set<String> {
-        Set(ongoing.flatMap { [$0.a, $0.b] })
+        Set(ongoing.flatMap { [$0.blueName, $0.redName] })
     }
 
     var playedPairs: Set<Pair> {
-        Set(matches.map { Pair($0.fencerA, $0.fencerB) })
+        Set(matches.map { Pair($0.blue.fencer, $0.red.fencer) })
     }
 
     var suggestedPairs: [(Fencer, Fencer)] {
@@ -126,9 +126,9 @@ final class TournamentStore: ObservableObject {
             return .known(doubleVal)
         }
         switch trimmed.lowercased() {
-            case "advanced": return .tier(.advanced)
-            case "novice": return .tier(.novice)
-            default: return nil
+        case "advanced": return .tier(.advanced)
+        case "novice": return .tier(.novice)
+        default: return nil
         }
     }
 
@@ -149,11 +149,11 @@ final class TournamentStore: ObservableObject {
         }
         do {
             switch parsed {
-                case .known(let val):
-                    try db.addFencer(name: trimmedName, elo: val)
-                case .tier(let tier):
-                    try db.addFencer(name: trimmedName, elo: 1.0)
-                    pendingTier[trimmedName] = tier
+            case .known(let val):
+                try db.addFencer(name: trimmedName, elo: val)
+            case .tier(let tier):
+                try db.addFencer(name: trimmedName, elo: 1.0)
+                pendingTier[trimmedName] = tier
             }
             await refresh()
         } catch {
@@ -195,29 +195,29 @@ final class TournamentStore: ObservableObject {
 
     // MARK: - Matches
 
-    func startMatch(a: String, b: String) {
+    func startMatch(blue: String, red: String) {
         guard registrationClosed else {
             alertMessage = "Finalize registration before starting matches."
             return
         }
-        guard a != b else { return }
-        guard !busyNames.contains(a), !busyNames.contains(b) else { return }
-        ongoing.append(OngoingMatch(id: UUID(), a: a, b: b, scoreA: "0", scoreB: "0", penaltiesA: "0", penaltiesB: "0"))
+        guard blue != red else { return }
+        guard !busyNames.contains(blue), !busyNames.contains(red) else { return }
+        ongoing.append(OngoingMatch(id: UUID(), blueName: blue, redName: red, blueScore: "0", redScore: "0", bluePenalties: "0", redPenalties: "0"))
     }
 
     func concludeMatch(_ item: OngoingMatch) async {
         guard let db else { return }
-        guard let scoreA = Int(item.scoreA), let scoreB = Int(item.scoreB) else {
+        guard let blueScore = Int(item.blueScore), let redScore = Int(item.redScore) else {
             alertMessage = "Scores must be integers (signed)."
             return
         }
-        guard let penA = Int(item.penaltiesA), penA >= 0,
-              let penB = Int(item.penaltiesB), penB >= 0 else {
+        guard let bluePen = Int(item.bluePenalties), bluePen >= 0,
+              let redPen = Int(item.redPenalties), redPen >= 0 else {
             alertMessage = "Penalties must be unsigned integers."
             return
         }
         do {
-            try db.recordMatch(a: item.a, b: item.b, scoreA: scoreA, scoreB: scoreB, penaltiesA: penA, penaltiesB: penB)
+            try db.recordMatch(blue: item.blueName, red: item.redName, blueScore: blueScore, redScore: redScore, bluePenalties: bluePen, redPenalties: redPen)
             ongoing.removeAll { $0.id == item.id }
             await refresh()
         } catch {
@@ -225,22 +225,22 @@ final class TournamentStore: ObservableObject {
         }
     }
 
-    enum DQSide { case a, b }
+    enum DQSide { case blue, red }
 
     func concludeMatchWithDQ(_ item: OngoingMatch, dqSide: DQSide) async {
         guard let db else { return }
-        guard let scoreA = Int(item.scoreA), let scoreB = Int(item.scoreB) else {
+        guard let blueScore = Int(item.blueScore), let redScore = Int(item.redScore) else {
             alertMessage = "Scores must be integers (signed)."
             return
         }
-        guard let penA = Int(item.penaltiesA), penA >= 0,
-              let penB = Int(item.penaltiesB), penB >= 0 else {
+        guard let bluePen = Int(item.bluePenalties), bluePen >= 0,
+              let redPen = Int(item.redPenalties), redPen >= 0 else {
             alertMessage = "Penalties must be unsigned integers."
             return
         }
         do {
-            let side: TournamentDB.DQSide = (dqSide == .a) ? .a : .b
-            try db.recordMatchWithDQ(a: item.a, b: item.b, scoreA: scoreA, scoreB: scoreB, penaltiesA: penA, penaltiesB: penB, dqSide: side)
+            let side: TournamentDB.DQSide = (dqSide == .blue) ? .blue : .red
+            try db.recordMatchWithDQ(blue: item.blueName, red: item.redName, blueScore: blueScore, redScore: redScore, bluePenalties: bluePen, redPenalties: redPen, dqSide: side)
             ongoing.removeAll { $0.id == item.id }
             await refresh()
         } catch {

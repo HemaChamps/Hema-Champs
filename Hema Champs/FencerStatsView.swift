@@ -217,7 +217,7 @@ struct FencerStatsView: View {
 
     private var matchesForSelected: [MatchRecord] {
         guard isSelectionValid else { return [] }
-        return store.matches.filter { $0.fencerA == selectedName || $0.fencerB == selectedName }
+        return store.matches.filter { $0.blue.fencer == selectedName || $0.red.fencer == selectedName }
     }
 
     private var pointsForSelected: Int {
@@ -231,11 +231,11 @@ struct FencerStatsView: View {
     }
 
     private func opponentName(in m: MatchRecord) -> String {
-        m.fencerA == selectedName ? m.fencerB : m.fencerA
+        m.blue.fencer == selectedName ? m.red.fencer : m.blue.fencer
     }
     
     private func opponentColor(in m: MatchRecord) -> Color {
-        m.fencerA == selectedName ? .red : .blue
+        m.blue.fencer == selectedName ? .red : .blue
     }
 
     private func resultText(for m: MatchRecord) -> String {
@@ -243,13 +243,13 @@ struct FencerStatsView: View {
     }
 
     private func scoreText(for m: MatchRecord) -> String {
-        let left = m.fencerA == selectedName ? m.scoreA : m.scoreB
-        let right = m.fencerA == selectedName ? m.scoreB : m.scoreA
+        let left = (m.blue.fencer == selectedName) ? m.blue.score : m.red.score
+        let right = (m.blue.fencer == selectedName) ? m.red.score : m.blue.score
         return "\(left)-\(right)"
     }
 
     private func penaltyText(for m: MatchRecord) -> String {
-        let p = m.fencerA == selectedName ? m.penaltiesA : m.penaltiesB
+        let p = (m.blue.fencer == selectedName) ? m.blue.penalties : m.red.penalties
         return "\(p)"
     }
 
@@ -257,12 +257,12 @@ struct FencerStatsView: View {
         switch m.disqualifiedSide {
         case .none:
             return ""
-        case .a:
-            // If selected fencer is A, then “Self”; otherwise “Other”
-            return m.fencerA == selectedName ? "Self" : "Other"
-        case .b:
-            // If selected fencer is B, then “Self”; otherwise “Other”
-            return m.fencerB == selectedName ? "Self" : "Other"
+        case .blue:
+            // If selected fencer is Blue, then “Self”; otherwise “Other”
+            return (m.blue.fencer == selectedName) ? "Self" : "Other"
+        case .red:
+            // If selected fencer is Red, then “Self”; otherwise “Other”
+            return (m.red.fencer == selectedName) ? "Self" : "Other"
         }
     }
 

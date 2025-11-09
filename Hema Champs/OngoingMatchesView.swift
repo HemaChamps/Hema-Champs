@@ -23,42 +23,42 @@ struct OngoingMatchesView: View {
                             VStack(spacing: 8) {
                                 HStack(spacing: 8) {
                                     Text("Score 🏆")
-                                    TextField("0", text: binding(for: m, keyPath: \.scoreA))
+                                    TextField("0", text: binding(for: m, keyPath: \.blueScore))
                                         .frame(width: 30)
                                         .textFieldStyle(.roundedBorder)
                                 }
                                 HStack(spacing: 8) {
                                     Text("Cards ⚠️")
-                                    TextField("0", text: binding(for: m, keyPath: \.penaltiesA))
+                                    TextField("0", text: binding(for: m, keyPath: \.bluePenalties))
                                         .frame(width: 30)
                                         .textFieldStyle(.roundedBorder)
                                 }
                                 Button("🚫 DQ 🔵") {
-                                    presentDQConfirm(for: m, side: .a)
+                                    presentDQConfirm(for: m, side: .blue)
                                 }
                                 .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.10),
                                                                   hoverColor: .gray))
                             }
                             Spacer()
-                            Text("\(m.a)").foregroundStyle(.blue).fontWeight(.bold)
+                            Text(m.blueName).foregroundStyle(.blue).fontWeight(.bold)
                             Text(" vs ").foregroundStyle(.secondary)
-                            Text("\(m.b)").foregroundStyle(.red).fontWeight(.bold)
+                            Text(m.redName).foregroundStyle(.red).fontWeight(.bold)
                             Spacer()
                             VStack(spacing: 8) {
                                 HStack(spacing: 8) {
                                     Text("Score 🏆")
-                                    TextField("0", text: binding(for: m, keyPath: \.scoreB))
+                                    TextField("0", text: binding(for: m, keyPath: \.redScore))
                                         .frame(width: 30)
                                         .textFieldStyle(.roundedBorder)
                                 }
                                 HStack(spacing: 8) {
                                     Text("Cards ⚠️")
-                                    TextField("0", text: binding(for: m, keyPath: \.penaltiesB))
+                                    TextField("0", text: binding(for: m, keyPath: \.redPenalties))
                                         .frame(width: 30)
                                         .textFieldStyle(.roundedBorder)
                                 }
                                 Button("🚫 DQ 🔴") {
-                                    presentDQConfirm(for: m, side: .b)
+                                    presentDQConfirm(for: m, side: .red)
                                 }
                                 .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.10, green: 0.10, blue: 0.10),
                                                                   hoverColor: .gray))
@@ -102,7 +102,7 @@ struct OngoingMatchesView: View {
 
     private func presentDQConfirm(for m: OngoingMatch, side: TournamentStore.DQSide) {
         // Lookup prior DQ count
-        let fencerName = (side == .a) ? m.a : m.b
+        let fencerName = (side == .blue) ? m.blueName : m.redName
         let prevDQ = store.fencers.first(where: { $0.name == fencerName })?.disqualificationCount ?? 0
         confirmText = "\(fencerName) currently has \(prevDQ) prior disqualification\(prevDQ == 1 ? "" : "s"). Conclude this match with a DQ? This sets \(fencerName)'s score to 0 and forces a loss; the opponent keeps their scored points; penalties remain as entered."
         pendingDQ = (m, side)
@@ -122,4 +122,3 @@ struct OngoingMatchesView: View {
         )
     }
 }
-

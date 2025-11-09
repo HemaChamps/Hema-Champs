@@ -18,14 +18,19 @@ final class TournamentDB {
     private let f_scoreAgainst = Expression<Int>("score_against")
     private let f_disqualifications = Expression<Int>("disqualifications")
 
-    // Match columns
-    private let m_fencerA = Expression<String>("fencer_a")
-    private let m_fencerB = Expression<String>("fencer_b")
-    private let m_scoreA = Expression<Int>("score_a")
-    private let m_scoreB = Expression<Int>("score_b")
-    private let m_penaltiesA = Expression<Int>("penalties_a")
-    private let m_penaltiesB = Expression<Int>("penalties_b")
-    private let m_disqualifiedSide = Expression<Int>("disqualified_side") // 0 none, 1 A, 2 B
+    // Match columns (explicit Blue/Red orientation)
+    private let m_id = Expression<Int64>("id")
+    private let m_blueFencer = Expression<String>("blue_fencer")
+    private let m_redFencer = Expression<String>("red_fencer")
+    private let m_blueScore = Expression<Int>("blue_score")
+    private let m_redScore = Expression<Int>("red_score")
+    private let m_bluePenalties = Expression<Int>("blue_penalties")
+    private let m_redPenalties = Expression<Int>("red_penalties")
+    private let m_disqualifiedSide = Expression<Int>("disqualified_side") // 0 none, 1 blue, 2 red
+
+    // Canonical unordered pair to prevent rematches regardless of colors
+    private let m_pairFirst = Expression<String>("pair_first")
+    private let m_pairSecond = Expression<String>("pair_second")
 
     init(path: String) throws {
         db = try Connection(path)
@@ -44,20 +49,24 @@ final class TournamentDB {
             t.column(f_disqualifications, defaultValue: 0)
         })
 
-        // Matches
+        // Matches, explicit blue/red, with unordered pair uniqueness
         try db.run(matches.create(ifNotExists: true) { m in
-            m.column(m_fencerA)
-            m.column(m_fencerB)
-            m.column(m_scoreA)
-            m.column(m_scoreB)
-            m.column(m_penaltiesA, defaultValue: 0)
-            m.column(m_penaltiesB, defaultValue: 0)
+            m.column(m_id, primaryKey: .autoincrement)
+            m.column(m_blueFencer)
+            m.column(m_redFencer)
+            m.column(m_blueScore)
+            m.column(m_redScore)
+            m.column(m_bluePenalties, defaultValue: 0)
+            m.column(m_redPenalties, defaultValue: 0)
             m.column(m_disqualifiedSide, defaultValue: 0)
-            m.primaryKey(m_fencerA, m_fencerB)
-            m.foreignKey(m_fencerA, references: fencers, f_name, delete: .cascade)
-            m.foreignKey(m_fencerB, references: fencers, f_name, delete: .cascade)
-            m.check(m_fencerA != m_fencerB)
-            m.check(m_fencerA < m_fencerB)
+            m.column(m_pairFirst)
+            m.column(m_pairSecond)
+
+            m.foreignKey(m_blueFencer, references: fencers, f_name, delete: .cascade)
+            m.foreignKey(m_redFencer, references: fencers, f_name, delete: .cascade)
+            m.check(m_blueFencer != m_redFencer)
+
+            m.unique(m_pairFirst, m_pairSecond)
         })
     }
 
@@ -95,95 +104,84 @@ final class TournamentDB {
     func getAllMatches() throws -> [MatchRecord] {
         try db.prepare(matches).map { row in
             let dq = DisqualifiedSide(rawValue: row[m_disqualifiedSide]) ?? .none
-            return MatchRecord(
-                fencerA: row[m_fencerA],
-                fencerB: row[m_fencerB],
-                scoreA: row[m_scoreA],
-                scoreB: row[m_scoreB],
-                penaltiesA: row[m_penaltiesA],
-                penaltiesB: row[m_penaltiesB],
-                disqualifiedSide: dq
-            )
+            let blue = Result(fencer: row[m_blueFencer],
+                              score: row[m_blueScore],
+                              penalties: row[m_bluePenalties])
+            let red = Result(fencer: row[m_redFencer],
+                             score: row[m_redScore],
+                             penalties: row[m_redPenalties])
+            return MatchRecord(blue: blue, red: red, disqualifiedSide: dq)
         }
     }
 
     func hasMatchBetween(_ a: String, _ b: String) throws -> Bool {
         let (fa, fb) = a < b ? (a, b) : (b, a)
-        let q = matches.filter(m_fencerA == fa && m_fencerB == fb)
+        let q = matches.filter(m_pairFirst == fa && m_pairSecond == fb)
         return try db.pluck(q) != nil
     }
 
-    func recordMatch(a: String, b: String, scoreA: Int, scoreB: Int, penaltiesA: Int = 0, penaltiesB: Int = 0) throws {
-        let (fa, fb, sa, sb, pa, pb) = a < b
-            ? (a, b, scoreA, scoreB, penaltiesA, penaltiesB)
-            : (b, a, scoreB, scoreA, penaltiesB, penaltiesA)
-
+    func recordMatch(blue: String, red: String, blueScore: Int, redScore: Int, bluePenalties: Int = 0, redPenalties: Int = 0) throws {
+        let (pf, ps) = blue < red ? (blue, red) : (red, blue)
         let insert = matches.insert(
-            m_fencerA <- fa,
-            m_fencerB <- fb,
-            m_scoreA <- sa,
-            m_scoreB <- sb,
-            m_penaltiesA <- pa,
-            m_penaltiesB <- pb,
-            m_disqualifiedSide <- DisqualifiedSide.none.rawValue
+            m_blueFencer <- blue,
+            m_redFencer <- red,
+            m_blueScore <- blueScore,
+            m_redScore <- redScore,
+            m_bluePenalties <- bluePenalties,
+            m_redPenalties <- redPenalties,
+            m_disqualifiedSide <- DisqualifiedSide.none.rawValue,
+            m_pairFirst <- pf,
+            m_pairSecond <- ps
         )
         try db.run(insert)
 
-        try updateFencerAfterMatch(name: a, scored: scoreA, received: scoreB, penalties: penaltiesA)
-        try updateFencerAfterMatch(name: b, scored: scoreB, received: scoreA, penalties: penaltiesB)
+        try updateFencerAfterMatch(name: blue, scored: blueScore, received: redScore, penalties: bluePenalties)
+        try updateFencerAfterMatch(name: red, scored: redScore, received: blueScore, penalties: redPenalties)
 
-        try updateEloAfterMatch(a: a, b: b, scoreA: scoreA, scoreB: scoreB)
+        try updateEloAfterMatch(a: blue, b: red, scoreA: blueScore, scoreB: redScore)
     }
 
-    enum DQSide { case a, b }
+    enum DQSide { case blue, red }
 
-    func recordMatchWithDQ(a: String, b: String, scoreA: Int, scoreB: Int, penaltiesA: Int = 0, penaltiesB: Int = 0, dqSide: DQSide) throws {
+    func recordMatchWithDQ(blue: String, red: String, blueScore: Int, redScore: Int, bluePenalties: Int = 0, redPenalties: Int = 0, dqSide: DQSide) throws {
         // Apply final scores per DQ rule
-        let finalA = (dqSide == .a) ? 0 : scoreA
-        let finalB = (dqSide == .b) ? 0 : scoreB
+        let finalBlue = (dqSide == .blue) ? 0 : blueScore
+        let finalRed = (dqSide == .red) ? 0 : redScore
 
-        // Storage ordering and DQ mapping
-        let (fa, fb, sa, sb, pa, pb, dqRaw): (String, String, Int, Int, Int, Int, Int) = {
-            if a < b {
-                let raw = (dqSide == .a) ? DisqualifiedSide.a.rawValue : DisqualifiedSide.b.rawValue
-                return (a, b, finalA, finalB, penaltiesA, penaltiesB, raw)
-            } else {
-                let raw = (dqSide == .a) ? DisqualifiedSide.b.rawValue : DisqualifiedSide.a.rawValue
-                return (b, a, finalB, finalA, penaltiesB, penaltiesA, raw)
-            }
-        }()
+        let (pf, ps) = blue < red ? (blue, red) : (red, blue)
+        let dqRaw = (dqSide == .blue) ? DisqualifiedSide.blue.rawValue : DisqualifiedSide.red.rawValue
 
         let insert = matches.insert(
-            m_fencerA <- fa,
-            m_fencerB <- fb,
-            m_scoreA <- sa,
-            m_scoreB <- sb,
-            m_penaltiesA <- pa,
-            m_penaltiesB <- pb,
-            m_disqualifiedSide <- dqRaw
+            m_blueFencer <- blue,
+            m_redFencer <- red,
+            m_blueScore <- finalBlue,
+            m_redScore <- finalRed,
+            m_bluePenalties <- bluePenalties,
+            m_redPenalties <- redPenalties,
+            m_disqualifiedSide <- dqRaw,
+            m_pairFirst <- pf,
+            m_pairSecond <- ps
         )
         try db.run(insert)
 
-        // Update aggregates in original orientation
-        let (finalOrigA, finalOrigB) = (finalA, finalB)
-        try updateFencerAfterMatch(name: a, scored: finalOrigA, received: finalOrigB, penalties: penaltiesA)
-        try updateFencerAfterMatch(name: b, scored: finalOrigB, received: finalOrigA, penalties: penaltiesB)
+        // Update aggregates
+        try updateFencerAfterMatch(name: blue, scored: finalBlue, received: finalRed, penalties: bluePenalties)
+        try updateFencerAfterMatch(name: red, scored: finalRed, received: finalBlue, penalties: redPenalties)
 
         // Increment DQ on the DQ'd fencer
-        let dqName = (dqSide == .a) ? a : b
+        let dqName = (dqSide == .blue) ? blue : red
         try incrementDQ(for: dqName)
 
-        // Update Elo
-        var eloA = finalOrigA
-        var eloB = finalOrigB
-        if eloA == eloB {
-            // Force a decisive Elo outcome on DQ
+        // Elo: ensure decisive outcome if scores were equal due to DQ
+        var eloBlue = finalBlue
+        var eloRed = finalRed
+        if eloBlue == eloRed {
             switch dqSide {
-            case .a: eloB = max(eloB, 1)
-            case .b: eloA = max(eloA, 1)
+            case .blue: eloRed = max(eloRed, 1)
+            case .red: eloBlue = max(eloBlue, 1)
             }
         }
-        try updateEloAfterMatch(a: a, b: b, scoreA: eloA, scoreB: eloB)
+        try updateEloAfterMatch(a: blue, b: red, scoreA: eloBlue, scoreB: eloRed)
     }
 
     private func incrementDQ(for name: String) throws {
@@ -210,12 +208,18 @@ final class TournamentDB {
             f_disqualifications <- 0
         ))
         for m in try getAllMatches() {
-            try updateFencerAfterMatch(name: m.fencerA, scored: m.scoreA, received: m.scoreB, penalties: m.penaltiesA)
-            try updateFencerAfterMatch(name: m.fencerB, scored: m.scoreB, received: m.scoreA, penalties: m.penaltiesB)
+            // Blue side aggregates
+            try updateFencerAfterMatch(name: m.blue.fencer, scored: m.blue.score, received: m.red.score, penalties: m.blue.penalties)
+            // Red side aggregates
+            try updateFencerAfterMatch(name: m.red.fencer, scored: m.red.score, received: m.blue.score, penalties: m.red.penalties)
+            // DQ counts
             switch m.disqualifiedSide {
-            case .a: try incrementDQ(for: m.fencerA)
-            case .b: try incrementDQ(for: m.fencerB)
-            case .none: break
+            case .blue:
+                try incrementDQ(for: m.blue.fencer)
+            case .red:
+                try incrementDQ(for: m.red.fencer)
+            case .none:
+                break
             }
         }
     }
@@ -240,56 +244,64 @@ final class TournamentDB {
     func pointsByFencer() throws -> [String: Int] {
         var points: [String: Int] = [:]
         for m in try getAllMatches() {
-            if m.scoreA > m.scoreB {
-                points[m.fencerA, default: 0] += 3
-                points[m.fencerB, default: 0] += 0
-            } else if m.scoreA < m.scoreB {
-                points[m.fencerA, default: 0] += 0
-                points[m.fencerB, default: 0] += 3
+            if m.blue.score > m.red.score {
+                points[m.blue.fencer, default: 0] += 3
+                points[m.red.fencer, default: 0] += 0
+            } else if m.blue.score < m.red.score {
+                points[m.blue.fencer, default: 0] += 0
+                points[m.red.fencer, default: 0] += 3
             } else {
                 // Equal scores — check DQ to force a loss for the DQ'd fencer.
                 switch m.disqualifiedSide {
-                case .a:
-                    // A was DQ'd: B gets the win
-                    points[m.fencerA, default: 0] += 0
-                    points[m.fencerB, default: 0] += 3
-                case .b:
-                    // B was DQ'd: A gets the win
-                    points[m.fencerA, default: 0] += 3
-                    points[m.fencerB, default: 0] += 0
+                case .blue:
+                    // Blue was DQ'd: Red gets the win
+                    points[m.blue.fencer, default: 0] += 0
+                    points[m.red.fencer, default: 0] += 3
+                case .red:
+                    // Red was DQ'd: Blue gets the win
+                    points[m.blue.fencer, default: 0] += 3
+                    points[m.red.fencer, default: 0] += 0
                 case .none:
                     // True draw
-                    points[m.fencerA, default: 0] += 1
-                    points[m.fencerB, default: 0] += 1
+                    points[m.blue.fencer, default: 0] += 1
+                    points[m.red.fencer, default: 0] += 1
                 }
             }
         }
         return points
     }
 
-    // Returns "a" if a beat b, "b" if b beat a, nil if draw or no match
+    // Returns "a" if first argument beat second, else "b", nil if draw or no match.
+    // Arguments are names; we use Blue/Red orientation directly.
     func headToHeadWinner(a: String, b: String) throws -> String? {
-        let (fa, fb) = a < b ? (a, b) : (b, a)
-        let q = matches.filter(m_fencerA == fa && m_fencerB == fb)
+        // Find the match by unordered pair
+        let (pf, ps) = a < b ? (a, b) : (b, a)
+        let q = matches.filter(m_pairFirst == pf && m_pairSecond == ps)
         guard let row = try db.pluck(q) else { return nil }
-        let sa = row[m_scoreA]
-        let sb = row[m_scoreB]
+        let blueName = row[m_blueFencer]
+        let redName = row[m_redFencer]
+        let blueScore = row[m_blueScore]
+        let redScore = row[m_redScore]
         let dqRaw = row[m_disqualifiedSide]
-        if sa == sb {
-            // Treat DQ at equal scores as a win for the non-DQ'd fencer
-            if dqRaw == DisqualifiedSide.a.rawValue {
-                return (a < b) ? b : a
-            } else if dqRaw == DisqualifiedSide.b.rawValue {
-                return (a < b) ? a : b
+
+        // Translate to caller's perspective (a/b)
+        if blueScore != redScore {
+            if a == blueName {
+                return blueScore > redScore ? "a" : "b"
+            } else {
+                return redScore > blueScore ? "a" : "b"
+            }
+        } else {
+            // Equal scores: use DQ to force a winner if any
+            if dqRaw == DisqualifiedSide.blue.rawValue {
+                // Blue DQ => Red wins
+                return (b == redName) ? "b" : "a"
+            } else if dqRaw == DisqualifiedSide.red.rawValue {
+                // Red DQ => Blue wins
+                return (a == blueName) ? "a" : "b"
             } else {
                 return nil
             }
-        }
-        // Non-equal scores: normal winner, but remember storage order
-        if a < b {
-            return sa > sb ? a : b
-        } else {
-            return sa > sb ? b : a
         }
     }
 
@@ -322,8 +334,8 @@ final class TournamentDB {
             if a.disqualifications != b.disqualifications { return a.disqualifications < b.disqualifications }
             if a.penalties != b.penalties { return a.penalties < b.penalties }
             if let winner = try? self.headToHeadWinner(a: a.name, b: b.name) {
-                if winner == a.name { return true }
-                if winner == b.name { return false }
+                if winner == "a" { return true }
+                if winner == "b" { return false }
             }
             return a.name < b.name
         }
@@ -331,4 +343,3 @@ final class TournamentDB {
         return rows
     }
 }
-
