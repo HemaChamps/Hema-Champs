@@ -34,7 +34,9 @@ struct MatchHistoryView: View {
             } else {
                 Table(store.matches) {
                     TableColumn("🤺") { m in
-                        Text(m.blue.fencer).foregroundStyle(.blue)
+                        Text(m.blue.fencer)
+                            .fontDesign(.monospaced)
+                            .foregroundStyle(.blue)
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,
@@ -83,7 +85,9 @@ struct MatchHistoryView: View {
                             )
                     }.width(80)
                     TableColumn("🤺") { m in
-                        Text(m.red.fencer).foregroundStyle(.red)
+                        Text(m.red.fencer)
+                            .fontDesign(.monospaced)
+                            .foregroundStyle(.red)
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredID,

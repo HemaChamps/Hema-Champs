@@ -83,9 +83,10 @@ struct SuggestionsView: View {
         }
         // Use the side color as the main cue; fairness color logic placeholder kept for future.
         return Text(f.name)
+            .fontDesign(.monospaced)
             .foregroundStyle(colorHint)
             .overlay(
-                Text(f.name).foregroundStyle(baseColor).opacity(0.0)
+                Text(f.name).fontDesign(.monospaced).foregroundStyle(baseColor).opacity(0.0)
             )
     }
 

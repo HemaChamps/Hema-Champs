@@ -27,6 +27,7 @@ struct LeaderboardView: View {
                     HStack {
                         statusDot(for: row.name)
                         Text(row.name)
+                            .fontDesign(.monospaced)
                     }
                     .hoverableTableRow(
                         id: row.id,

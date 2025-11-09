@@ -19,7 +19,7 @@ struct FencerStatsView: View {
                 } else if isSelectionValid {
                     Picker("🤺", selection: $selectedName) {
                         ForEach(store.fencers.map(\.name), id: \.self) { name in
-                            Text(name).tag(name)
+                            Text(name).fontDesign(.monospaced).tag(name)
                         }
                     }
                     .pickerStyle(.menu)
@@ -103,7 +103,9 @@ struct FencerStatsView: View {
             } else {
                 Table(matchesForSelected) {
                     TableColumn("🤺") { m in
-                        Text(opponentName(in: m)).foregroundStyle(opponentColor(in: m))
+                        Text(opponentName(in: m))
+                            .fontDesign(.monospaced)
+                            .foregroundStyle(opponentColor(in: m))
                             .hoverableTableRow(
                                 id: m.id,
                                 hoveredID: $hoveredMatchID,
@@ -258,10 +260,8 @@ struct FencerStatsView: View {
         case .none:
             return ""
         case .blue:
-            // If selected fencer is Blue, then “Self”; otherwise “Other”
             return (m.blue.fencer == selectedName) ? "Self" : "Other"
         case .red:
-            // If selected fencer is Red, then “Self”; otherwise “Other”
             return (m.red.fencer == selectedName) ? "Self" : "Other"
         }
     }

@@ -40,9 +40,15 @@ struct OngoingMatchesView: View {
                                                                   hoverColor: .gray))
                             }
                             Spacer()
-                            Text(m.blueName).foregroundStyle(.blue).fontWeight(.bold)
+                            Text(m.blueName)
+                                .fontDesign(.monospaced)
+                                .foregroundStyle(.blue)
+                                .fontWeight(.bold)
                             Text(" vs ").foregroundStyle(.secondary)
-                            Text(m.redName).foregroundStyle(.red).fontWeight(.bold)
+                            Text(m.redName)
+                                .fontDesign(.monospaced)
+                                .foregroundStyle(.red)
+                                .fontWeight(.bold)
                             Spacer()
                             VStack(spacing: 8) {
                                 HStack(spacing: 8) {
