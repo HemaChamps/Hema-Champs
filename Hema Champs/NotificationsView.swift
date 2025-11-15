@@ -32,7 +32,7 @@ struct NotificationsView: View {
         }
 
         // Fairness: compare across the entire tournament (all fencers)
-        let all = store.fencers
+        let all = store.fencers.filter { !$0.terminated }
         let maxMP = all.map { $0.matchesPlayed }.max() ?? 0
         let minMP = all.map { $0.matchesPlayed }.min() ?? 0
         let delta = maxMP - minMP

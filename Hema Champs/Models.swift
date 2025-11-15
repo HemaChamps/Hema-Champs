@@ -24,6 +24,7 @@ struct Fencer: Identifiable, Hashable {
     var penalties: Int
     var disqualificationCount: Int
     var scoreDifferential: Int { scoreFor - scoreAgainst }
+    var terminated: Bool
 }
 
 // A single side’s outcome in a match.
@@ -52,6 +53,7 @@ struct LeaderboardRow: Identifiable, Hashable {
     let penalties: Int
     let matchesPlayed: Int
     let disqualifications: Int
+    let terminated: Bool
 }
 
 struct Pair: Hashable {

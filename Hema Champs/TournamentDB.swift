@@ -17,6 +17,7 @@ final class TournamentDB {
     private let f_scoreFor = Expression<Int>("score_for")
     private let f_scoreAgainst = Expression<Int>("score_against")
     private let f_disqualifications = Expression<Int>("disqualifications")
+    private let f_terminated = Expression<Bool>("terminated")
 
     // Match columns (explicit Blue/Red orientation)
     private let m_id = Expression<Int64>("id")
@@ -47,6 +48,7 @@ final class TournamentDB {
             t.column(f_scoreFor, defaultValue: 0)
             t.column(f_scoreAgainst, defaultValue: 0)
             t.column(f_disqualifications, defaultValue: 0)
+            t.column(f_terminated, defaultValue: false)
         })
 
         // Matches, explicit blue/red, with unordered pair uniqueness
@@ -79,6 +81,11 @@ final class TournamentDB {
         )
         try db.run(insert)
     }
+    
+    func terminateFencer(name: String) throws {
+        let row = fencers.filter(f_name == name)
+        try db.run(row.update(f_terminated <- true))
+    }
 
     func setElo(name: String, elo: Double) throws {
         let row = fencers.filter(f_name == name)
@@ -94,7 +101,8 @@ final class TournamentDB {
                 scoreFor: row[f_scoreFor],
                 scoreAgainst: row[f_scoreAgainst],
                 penalties: row[f_penalties],
-                disqualificationCount: row[f_disqualifications]
+                disqualificationCount: row[f_disqualifications],
+                terminated: row[f_terminated]
             )
         }
     }
@@ -317,7 +325,8 @@ final class TournamentDB {
                 scoreDifferential: ff.scoreDifferential,
                 penalties: ff.penalties,
                 matchesPlayed: ff.matchesPlayed,
-                disqualifications: ff.disqualificationCount
+                disqualifications: ff.disqualificationCount,
+                terminated: ff.terminated
             )
         }
 

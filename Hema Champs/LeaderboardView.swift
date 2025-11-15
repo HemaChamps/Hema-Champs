@@ -28,6 +28,7 @@ struct LeaderboardView: View {
                         statusDot(for: row.name)
                         Text(row.name)
                             .fontDesign(.monospaced)
+                            .strikethrough(row.terminated, color: .gray)
                     }
                     .hoverableTableRow(
                         id: row.id,
@@ -117,9 +118,11 @@ struct LeaderboardView: View {
     }
 
     private func statusDot(for name: String) -> some View {
+        let isTerminated = store.fencers.first(where: { $0.name == name })?.terminated == true
         let busy = store.busyNames.contains(name)
+        let color: Color = isTerminated ? .gray : (busy ? .orange : .green)
         return Circle()
-            .fill(busy ? Color.orange : Color.green)
+            .fill(color)
             .frame(width: 8, height: 8)
     }
 

@@ -10,6 +10,7 @@ struct FencerStatsView: View {
     @State private var isVisible = false
     @State private var hoveredMatchID: MatchRecord.ID?
     @State private var flashMatchID: MatchRecord.ID?
+    @State private var confirmTerminatePresented = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -24,7 +25,6 @@ struct FencerStatsView: View {
                     }
                     .pickerStyle(.menu)
                     .frame(width: 240)
-                    .focusable(true)
                     .focused($pickerFocused)
                     .onAppear {
                         isVisible = true
@@ -42,14 +42,15 @@ struct FencerStatsView: View {
                         // Mirror local selection back to the store only when visible
                         guard isVisible, !newValue.isEmpty else { return }
                         if store.selectedFencerName != newValue {
-                            Task { @MainActor in
+                            // Defer to next runloop tick to avoid mutating during render
+                            DispatchQueue.main.async {
                                 store.selectedFencerName = newValue
                             }
                         }
                     }
                     .onChange(of: store.selectedFencerName) { _, _ in
                         // Adopt external selection, but avoid mutating during render passes
-                        Task { @MainActor in
+                        DispatchQueue.main.async {
                             syncFromStore()
                         }
                     }
@@ -82,6 +83,38 @@ struct FencerStatsView: View {
                         contentType: .commaSeparatedText,
                         defaultFilename: "\(selectedName)_matches.csv"
                     ) { _ in }
+                }
+                                
+                if let f = selectedFencer {
+                    if !f.terminated {
+                        Button(role: .destructive) {
+                            confirmTerminatePresented = true
+                        } label: {
+                            Text("💀 Terminate 💀")
+                        }
+                        .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.05, green: 0.05, blue: 0.05),
+                                                          hoverColor: .gray))
+                        .confirmationDialog(
+                            "Terminate Fencer \(f.name)?",
+                            isPresented: $confirmTerminatePresented,
+                            titleVisibility: .visible
+                        ) {
+                            Button("Terminate", role: .destructive) {
+                                Task { await store.terminateFencer(f.name) }
+                            }
+                            Button("Cancel", role: .cancel) { }
+                        } message: {
+                            Text("This will permanently mark \(f.name) as terminated. They will not appear in matchmaking suggestions or notifications, but their match history and stats will remain.")
+                        }
+                    }
+                    else {
+                        Text("💀 Terminated 💀")
+                            .bold()
+                            .padding(7)
+                            .background(Color(red: 0.05, green: 0.05, blue: 0.05))
+                            .foregroundStyle(Color.white)
+                            .cornerRadius(5)
+                    }
                 }
             }
 
@@ -178,8 +211,8 @@ struct FencerStatsView: View {
             selectedName = target
         } else if let first = store.fencers.first?.name {
             selectedName = first
-            // Optionally mirror to the store, but defer to avoid re-entrancy during view updates
-            Task { @MainActor in
+            // Defer publishing to the store to avoid re-entrancy during view updates
+            DispatchQueue.main.async {
                 if store.selectedFencerName != first {
                     store.selectedFencerName = first
                 }

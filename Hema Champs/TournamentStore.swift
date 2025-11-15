@@ -50,7 +50,7 @@ final class TournamentStore: ObservableObject {
     }
 
     var suggestedPairs: [(Fencer, Fencer)] {
-        Matchmaker.suggestPairs(fencers: fencers, playedPairs: playedPairs, busy: busyNames)
+        Matchmaker.suggestPairs(fencers: fencers.filter { !$0.terminated }, playedPairs: playedPairs, busy: busyNames)
     }
 
     // MARK: - Lifecycle
@@ -158,6 +158,16 @@ final class TournamentStore: ObservableObject {
             await refresh()
         } catch {
             alertMessage = "Add fencer failed: \(error.localizedDescription)"
+        }
+    }
+    
+    func terminateFencer(_ name: String) async {
+        guard let db else { return }
+        do {
+            try db.terminateFencer(name: name)
+            await refresh()
+        } catch {
+            alertMessage = "Failed to terminate fencer: \(error.localizedDescription)"
         }
     }
 
