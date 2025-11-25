@@ -3,7 +3,7 @@ import SwiftUI
 struct SuggestionsView: View {
     @EnvironmentObject var store: TournamentStore
 
-    // Track per-suggestion swap state keyed by a stable pair key "name1|name2" (sorted)
+    @State private var nameWidth: CGFloat = 0
     @State private var swappedKeys: Set<String> = []
 
     var body: some View {
@@ -13,20 +13,29 @@ struct SuggestionsView: View {
                 Text("No pairs available").foregroundStyle(.secondary)
             } else {
                 let pairs = Array(store.suggestedPairs.prefix(3))
+                // Find widest name in visible suggestions
+                let allNames = pairs.flatMap { [$0.0.name, $0.1.name] }
+                let longest = allNames.max(by: { $1.count > $0.count }) ?? ""
+                // Use a hidden Text view to let SwiftUI measure width for frame
+                HStack { // helper to measure width
+                    Text(longest)
+                        .fontDesign(.monospaced)
+                        .background(WidthGetter())
+                        .opacity(0)
+                }
+                .frame(height: 0) // invisible
+
                 ForEach(pairs.indices, id: \.self) { idx in
                     let pair = pairs[idx]
-                    // Stable key independent of ordering for tracking swap toggle
                     let key = suggestionKey(pair.0.name, pair.1.name)
                     let isSwapped = swappedKeys.contains(key)
-
-                    // Determine left/right display according to swap state
-                    let left = isSwapped ? pair.1 : pair.0   // Blue
-                    let right = isSwapped ? pair.0 : pair.1  // Red
+                    let left = isSwapped ? pair.1 : pair.0
+                    let right = isSwapped ? pair.0 : pair.1
 
                     ZStack {
-                        // Centered pair content
                         HStack(spacing: 12) {
                             coloredName(left, colorHint: .blue)
+                                .frame(width: nameWidth, alignment: .trailing)
 
                             VStack(spacing: 2) {
                                 Text("vs")
@@ -42,14 +51,13 @@ struct SuggestionsView: View {
                             .frame(minWidth: 60)
 
                             coloredName(right, colorHint: .red)
+                                .frame(width: nameWidth, alignment: .leading)
                         }
                         .frame(maxWidth: .infinity, alignment: .center)
 
-                        // Right-aligned Start button overlaid independently
                         HStack {
                             Spacer()
                             Button("⚔️ Start Match ⚔️") {
-                                // Respect displayed order: left is Blue, right is Red
                                 store.startMatch(blue: left.name, red: right.name)
                             }
                             .buttonStyle(HoverTintButtonStyle(baseColor: Color(red: 0.20, green: 0.20, blue: 0.20),
@@ -60,17 +68,15 @@ struct SuggestionsView: View {
                 }
             }
         }
-    }
-
-    private func sideLabel(_ text: String) -> some View {
-        Text(text)
-            .font(.caption2)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 4)
+        // Listen for width changes from invisible Text
+        .onPreferenceChange(NameWidthKey.self) { width in
+            if width > 0, abs(width - nameWidth) > 1 {
+                nameWidth = width
+            }
+        }
     }
 
     private func coloredName(_ f: Fencer, colorHint: Color) -> some View {
-        // Compare to tournament-wide max matches played
         let maxMP = store.fencers.map { $0.matchesPlayed }.max() ?? 0
         let diff = maxMP - f.matchesPlayed
         let baseColor: Color
@@ -81,7 +87,6 @@ struct SuggestionsView: View {
         } else {
             baseColor = .primary
         }
-        // Use the side color as the main cue; fairness color logic placeholder kept for future.
         return Text(f.name)
             .fontDesign(.monospaced)
             .foregroundStyle(colorHint)
@@ -100,5 +105,23 @@ struct SuggestionsView: View {
         } else {
             swappedKeys.insert(key)
         }
+    }
+}
+
+// MARK: - SwiftUI width reader
+
+private struct WidthGetter: View {
+    var body: some View {
+        GeometryReader { proxy in
+            Color.clear
+                .preference(key: NameWidthKey.self, value: proxy.size.width)
+        }
+    }
+}
+
+private struct NameWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
