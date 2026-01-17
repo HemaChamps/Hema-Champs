@@ -130,7 +130,8 @@ struct MatchHistoryView: View {
                         let red = m.red.fencer
                         let busy = store.busyNames
                         let alreadyOngoingPair = store.ongoing.contains { ($0.blueName == blue && $0.redName == red) || ($0.blueName == red && $0.redName == blue) }
-                        let canRollback = !busy.contains(blue) && !busy.contains(red) && !alreadyOngoingPair
+                        let isLast = store.matches.last?.id == m.id
+                        let canRollback = isLast && !busy.contains(blue) && !busy.contains(red) && !alreadyOngoingPair
                         Button("↩️") {
                             Task { await store.rollback(match: m) }
                         }
