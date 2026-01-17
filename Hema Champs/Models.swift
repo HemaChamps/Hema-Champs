@@ -14,6 +14,12 @@ public enum DisqualifiedSide: Int, Codable, Hashable {
     }
 }
 
+public enum MatchResult: Int, Codable, Hashable {
+    case draw = 0
+    case blueWin = 1
+    case redWin = 2
+}
+
 struct Fencer: Identifiable, Hashable {
     var id: String { name }
     let name: String
@@ -42,6 +48,40 @@ struct MatchRecord: Identifiable, Hashable {
     let blue: Result
     let red: Result
     let disqualifiedSide: DisqualifiedSide
+    let result: MatchResult
+
+    // Winner name using explicit result; nil if draw
+    func winner() -> String? {
+        switch result {
+        case .blueWin: return blue.fencer
+        case .redWin: return red.fencer
+        case .draw: return nil
+        }
+    }
+
+    // Outcome from a given fencer’s perspective.
+    func outcome(perspective fencerName: String?) -> MatchOutcome {
+        switch result {
+        case .draw:
+            return .draw
+        case .blueWin:
+            if let name = fencerName {
+                return blue.fencer == name ? .win : .loss
+            } else {
+                return .draw
+            }
+        case .redWin:
+            if let name = fencerName {
+                return red.fencer == name ? .win : .loss
+            } else {
+                return .draw
+            }
+        }
+    }
+
+    func outcomeLabel(perspective fencerName: String?) -> String {
+        outcome(perspective: fencerName).label
+    }
 }
 
 struct LeaderboardRow: Identifiable, Hashable {
@@ -92,35 +132,5 @@ public enum MatchOutcome: Equatable {
         case .loss: return "L"
         case .draw: return "D"
         }
-    }
-}
-
-extension MatchRecord {
-    // Winner name considering DQ at equal scores; nil for true draw
-    func winnerConsideringDQ() -> String? {
-        if blue.score > red.score { return blue.fencer }
-        if red.score > blue.score { return red.fencer }
-        switch disqualifiedSide {
-        case .blue: return red.fencer
-        case .red: return blue.fencer
-        case .none: return nil
-        }
-    }
-
-    // Outcome from a given fencer’s perspective.
-    func outcome(perspective fencerName: String?) -> MatchOutcome {
-        if let winner = winnerConsideringDQ() {
-            if let name = fencerName {
-                return winner == name ? .win : .loss
-            } else {
-                return .draw
-            }
-        } else {
-            return .draw
-        }
-    }
-
-    func outcomeLabel(perspective fencerName: String?) -> String {
-        outcome(perspective: fencerName).label
     }
 }

@@ -94,7 +94,7 @@ struct OngoingMatchesView: View {
         ) {
             Button("Confirm DQ", role: .destructive) {
                 if let pending = pendingDQ {
-                    Task { await store.concludeMatchWithDQ(pending.match, dqSide: pending.side) }
+                    Task { await store.concludeMatch(pending.match, dqSide: pending.side) }
                 }
                 pendingDQ = nil
             }
@@ -110,7 +110,7 @@ struct OngoingMatchesView: View {
         // Lookup prior DQ count
         let fencerName = (side == .blue) ? m.blueName : m.redName
         let prevDQ = store.fencers.first(where: { $0.name == fencerName })?.disqualificationCount ?? 0
-        confirmText = "\(fencerName) currently has \(prevDQ) prior disqualification\(prevDQ == 1 ? "" : "s"). Conclude this match with a DQ? This sets \(fencerName)'s score to 0 and forces a loss; the opponent keeps their scored points; penalties remain as entered."
+        confirmText = "\(fencerName) currently has \(prevDQ) prior disqualification\(prevDQ == 1 ? "" : "s"). Conclude this match with a DQ? This forces a loss on \(fencerName); both opponents keeps their scored points and penalties remain as entered."
         pendingDQ = (m, side)
         confirmDQPresented = true
     }

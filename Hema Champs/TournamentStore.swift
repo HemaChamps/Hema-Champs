@@ -215,7 +215,10 @@ final class TournamentStore: ObservableObject {
         ongoing.append(OngoingMatch(id: UUID(), blueName: blue, redName: red, blueScore: "0", redScore: "0", bluePenalties: "0", redPenalties: "0"))
     }
 
-    func concludeMatch(_ item: OngoingMatch) async {
+    enum DQSide { case blue, red }
+
+    /// Conclude a match, with optional DQ.
+    func concludeMatch(_ item: OngoingMatch, dqSide: DQSide? = nil) async {
         guard let db else { return }
         guard let blueScore = Int(item.blueScore), let redScore = Int(item.redScore) else {
             alertMessage = "Scores must be integers (signed)."
@@ -227,34 +230,20 @@ final class TournamentStore: ObservableObject {
             return
         }
         do {
-            try db.recordMatch(blue: item.blueName, red: item.redName, blueScore: blueScore, redScore: redScore, bluePenalties: bluePen, redPenalties: redPen)
+            let dbDQSide: TournamentDB.DQSide? = dqSide.map { $0 == .blue ? .blue : .red }
+            try db.recordMatch(
+                blue: item.blueName,
+                red: item.redName,
+                blueScore: blueScore,
+                redScore: redScore,
+                bluePenalties: bluePen,
+                redPenalties: redPen,
+                dqSide: dbDQSide
+            )
             ongoing.removeAll { $0.id == item.id }
             await refresh()
         } catch {
             alertMessage = "Failed to record match: \(error.localizedDescription)"
-        }
-    }
-
-    enum DQSide { case blue, red }
-
-    func concludeMatchWithDQ(_ item: OngoingMatch, dqSide: DQSide) async {
-        guard let db else { return }
-        guard let blueScore = Int(item.blueScore), let redScore = Int(item.redScore) else {
-            alertMessage = "Scores must be integers (signed)."
-            return
-        }
-        guard let bluePen = Int(item.bluePenalties), bluePen >= 0,
-              let redPen = Int(item.redPenalties), redPen >= 0 else {
-            alertMessage = "Penalties must be unsigned integers."
-            return
-        }
-        do {
-            let side: TournamentDB.DQSide = (dqSide == .blue) ? .blue : .red
-            try db.recordMatchWithDQ(blue: item.blueName, red: item.redName, blueScore: blueScore, redScore: redScore, bluePenalties: bluePen, redPenalties: redPen, dqSide: side)
-            ongoing.removeAll { $0.id == item.id }
-            await refresh()
-        } catch {
-            alertMessage = "Failed to record DQ: \(error.localizedDescription)"
         }
     }
 
