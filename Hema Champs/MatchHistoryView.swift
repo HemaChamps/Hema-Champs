@@ -44,7 +44,7 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.blue.fencer) }
                             )
                     }
-                    TableColumn("🏆") { m in
+                    TableColumn("🗡️") { m in
                         Text("\(m.blue.score)")
                             .monospacedDigit()
                             .hoverableTableRow(
@@ -95,7 +95,7 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.red.fencer) }
                             )
                     }
-                    TableColumn("🏆") { m in
+                    TableColumn("🗡️") { m in
                         Text("\(m.red.score)")
                             .monospacedDigit()
                             .hoverableTableRow(
