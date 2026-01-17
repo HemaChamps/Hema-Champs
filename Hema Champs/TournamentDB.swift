@@ -206,6 +206,13 @@ final class TournamentDB {
         try updateEloAfterMatch(a: blue, b: red, scoreA: matchScoreForElo.0, scoreB: matchScoreForElo.1)
     }
 
+    func deleteMatch(blue: String, red: String) throws {
+        let (pf, ps) = blue < red ? (blue, red) : (red, blue)
+        let q = matches.filter(m_pairFirst == pf && m_pairSecond == ps)
+        try db.run(q.delete())
+        try recalcAllFencerStats()
+    }
+
     private func incrementDQ(for name: String) throws {
         let row = fencers.filter(f_name == name)
         try db.run(row.update(f_disqualifications += 1))

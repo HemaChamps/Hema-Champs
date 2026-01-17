@@ -251,6 +251,26 @@ final class TournamentStore: ObservableObject {
         ongoing.removeAll { $0.id == id }
     }
 
+    func rollback(match: MatchRecord) async {
+        guard let db else { return }
+        let blue = match.blue.fencer
+        let red = match.red.fencer
+
+        // Ensure both are free
+        guard !busyNames.contains(blue), !busyNames.contains(red) else {
+            alertMessage = "Cannot rollback: one of the fencers is already in an ongoing match."
+            return
+        }
+
+        do {
+            try db.deleteMatch(blue: blue, red: red)
+            await refresh()
+            startMatch(blue: blue, red: red)
+        } catch {
+            alertMessage = "Failed to rollback match: \(error.localizedDescription)"
+        }
+    }
+
     // MARK: - Export
 
     func exportCSV() -> Data {

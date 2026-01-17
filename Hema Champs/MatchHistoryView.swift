@@ -125,6 +125,17 @@ struct MatchHistoryView: View {
                                 onDoubleClick: { goToStats(for: m.red.fencer) }
                             )
                     }.width(40)
+                    TableColumn("🔙") { m in
+                        let blue = m.blue.fencer
+                        let red = m.red.fencer
+                        let busy = store.busyNames
+                        let alreadyOngoingPair = store.ongoing.contains { ($0.blueName == blue && $0.redName == red) || ($0.blueName == red && $0.redName == blue) }
+                        let canRollback = !busy.contains(blue) && !busy.contains(red) && !alreadyOngoingPair
+                        Button("↩️") {
+                            Task { await store.rollback(match: m) }
+                        }
+                        .disabled(!canRollback)
+                    }.width(110)
                 }
                 .frame(minHeight: 260)
             }
