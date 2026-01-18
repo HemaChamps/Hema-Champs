@@ -187,6 +187,9 @@ final class TournamentStore: ObservableObject {
                 try db.setElo(name: name, elo: val)
             }
 
+            // Snapshot current Elo as the baseline for Elo recomputation on rollbacks
+            try db.setInitialEloFromCurrent()
+            
             pendingTier.removeAll()
             registrationClosed = true
             Task { await refresh() }

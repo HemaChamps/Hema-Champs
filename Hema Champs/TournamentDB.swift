@@ -11,6 +11,7 @@ final class TournamentDB {
 
     // Fencer columns
     private let f_name = Expression<String>("name")
+    private let f_initialElo = Expression<Double>("initial_elo")
     private let f_elo = Expression<Double>("elo")
     private let f_matchesPlayed = Expression<Int>("matches_played")
     private let f_penalties = Expression<Int>("penalties")
@@ -46,6 +47,7 @@ final class TournamentDB {
         try db.run(fencers.create(ifNotExists: true) { t in
             t.column(f_name, primaryKey: true)
             t.column(f_elo)
+            t.column(f_initialElo, defaultValue: 1.0)
             t.column(f_matchesPlayed, defaultValue: 0)
             t.column(f_penalties, defaultValue: 0)
             t.column(f_scoreFor, defaultValue: 0)
@@ -91,9 +93,53 @@ final class TournamentDB {
         try db.run(row.update(f_terminated <- true))
     }
 
+    // Snapshot current Elo as the initial baseline to be used for future recomputations.
+    func setInitialEloFromCurrent() throws {
+        try db.run(fencers.update(f_initialElo <- f_elo))
+    }
+    
     func setElo(name: String, elo: Double) throws {
         let row = fencers.filter(f_name == name)
         try db.run(row.update(f_elo <- elo))
+    }
+    
+    // Reset f_elo from f_initialElo, then replay all matches in chronological order to recompute Elo.
+    func recomputeEloFromMatchesUsingInitialBaseline() throws {
+        // Reset elo to initial elo for all fencers
+        try db.run(fencers.update(f_elo <- f_initialElo))
+
+        // Replay matches in insertion order
+        for row in try db.prepare(matches.order(m_id.asc)) {
+            let blue = row[m_blueFencer]
+            let red = row[m_redFencer]
+            let blueScore = row[m_blueScore]
+            let redScore = row[m_redScore]
+            let dqRaw = row[m_disqualifiedSide]
+
+            // Fetch current Elo for both
+            guard
+                let rowA = try db.pluck(fencers.filter(f_name == blue)),
+                let rowB = try db.pluck(fencers.filter(f_name == red))
+            else { continue }
+
+            let currentA = rowA[f_elo]
+            let currentB = rowB[f_elo]
+
+            // Map to Elo input scores: DQ => 1/0 based on who was DQ’d; otherwise use actual scores
+            let (scoreA, scoreB): (Int, Int)
+            if dqRaw == DisqualifiedSide.blue.rawValue {
+                (scoreA, scoreB) = (0, 1)
+            } else if dqRaw == DisqualifiedSide.red.rawValue {
+                (scoreA, scoreB) = (1, 0)
+            } else {
+                (scoreA, scoreB) = (blueScore, redScore)
+            }
+
+            let (newA, newB) = EloCalculator.update(ratingA: currentA, ratingB: currentB, scoreA: scoreA, scoreB: scoreB)
+
+            try db.run(fencers.filter(f_name == blue).update(f_elo <- newA))
+            try db.run(fencers.filter(f_name == red).update(f_elo <- newB))
+        }
     }
 
     func getFencers() throws -> [Fencer] {
@@ -205,12 +251,13 @@ final class TournamentDB {
         }
         try updateEloAfterMatch(a: blue, b: red, scoreA: matchScoreForElo.0, scoreB: matchScoreForElo.1)
     }
-
+   
     func deleteMatch(blue: String, red: String) throws {
         let (pf, ps) = blue < red ? (blue, red) : (red, blue)
         let q = matches.filter(m_pairFirst == pf && m_pairSecond == ps)
         try db.run(q.delete())
         try recalcAllFencerStats()
+        try recomputeEloFromMatchesUsingInitialBaseline()
     }
 
     private func incrementDQ(for name: String) throws {
